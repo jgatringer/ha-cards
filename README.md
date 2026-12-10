@@ -1,5 +1,7 @@
 # HA Cards
 
+![HA Cards – dashboard cards with a visual editor](docs/banner.png)
+
 **English** | [Deutsch](README.de.md)
 
 Custom Lovelace cards for Home Assistant in one package. Add one repository to the Marketplace (formerly
@@ -30,6 +32,10 @@ voltages of several battery packs side by side. Edit them in the visual editor: 
 grid; clicking a cell opens its form (text, entity, several entities, factor, decimals, unit, colour rules,
 state texts, highest/lowest value). In repeated rows the entity is a text field, because the entity picker does
 not understand patterns like `{nn}`. Everything can also be written as YAML.
+
+| Every value opens its history | Visual editor with live preview |
+|---|---|
+| ![Clicking a value opens the history popup](docs/entity-table-history.gif) | ![Editing a repeated row in the visual editor](docs/entity-table-editor.gif) |
 
 ### Example
 
@@ -123,6 +129,10 @@ Unavailable values are shown as `–`. Numbers are formatted in the language of 
 Tabs with text and icon containing any cards, including another Graphic Multitab Card. Everything can be set
 in the visual editor: add, move and delete tabs, name and icon, the card inside a tab with Home Assistant's
 regular card editor, plus colours and sizes.
+
+| Nested tabs | Visual editor with live preview |
+|---|---|
+| ![Switching between nested tabs](docs/multitab-tabs.gif) | ![Changing colours and tabs in the visual editor](docs/multitab-editor.gif) |
 
 ```yaml
 type: custom:graphic-multitab-card

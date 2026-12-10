@@ -1,6 +1,6 @@
 {
   "name": "ha-cards",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Custom Lovelace cards for Home Assistant with visual editors: Graphic Entity Table Card, Graphic Multitab Card",
   "scripts": {
     "build": "vite build",

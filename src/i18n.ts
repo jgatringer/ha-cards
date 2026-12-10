@@ -113,7 +113,7 @@ const en = {
   'table.add_rule': 'Add rule',
   'table.delete_rule': 'Delete rule',
   'table.state_map': 'State texts',
-  'table.state_map_hint': 'e.g. on → on, off → off in red',
+  'table.state_map_hint': 'e.g. on → yes, off → no in red',
   'table.add_state': 'Add state',
   'table.delete_state': 'Delete state',
 };

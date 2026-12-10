@@ -1,5 +1,7 @@
 # HA Cards
 
+![HA Cards – Dashboard-Karten mit grafischem Editor](docs/banner.png)
+
 [English](README.md) | **Deutsch**
 
 Eigene Lovelace-Karten für Home Assistant in einem Paket. Ein Repository im Marketplace (früher HACS)
@@ -30,6 +32,10 @@ mehrerer Akkupacks nebeneinander. Bearbeiten im grafischen Editor: Spalten als L
 auf eine Zelle öffnet ihr Formular (Text, Entität, mehrere Entitäten, Faktor, Nachkommastellen, Einheit,
 Farbregeln, Zustandstexte, Höchst-/Tiefstwert). In Wiederholzeilen ist die Entität ein Textfeld, weil die
 Entitätsauswahl kein Muster wie `{nn}` kennt. Alles geht auch als YAML.
+
+| Jeder Wert öffnet seinen Verlauf | Grafischer Editor mit Live-Vorschau |
+|---|---|
+| ![Klick auf einen Wert öffnet das Verlaufs-Popup](docs/entity-table-history.gif) | ![Wiederholzeile im grafischen Editor bearbeiten](docs/entity-table-editor.gif) |
 
 ### Beispiel
 
@@ -123,6 +129,10 @@ Nicht verfügbare Werte erscheinen als `–`. Die Zahlen werden in der Sprache d
 Tabs mit Text und Symbol, darin beliebige Karten, auch wieder eine Graphic Multitab Card. Alles lässt sich im
 grafischen Editor einstellen: Tabs anlegen, verschieben, löschen, Name und Symbol, die Karte im Tab mit dem
 normalen Karteneditor von Home Assistant, dazu Farben und Größen.
+
+| Verschachtelte Tabs | Grafischer Editor mit Live-Vorschau |
+|---|---|
+| ![Wechsel zwischen verschachtelten Tabs](docs/multitab-tabs.gif) | ![Farben und Tabs im grafischen Editor ändern](docs/multitab-editor.gif) |
 
 ```yaml
 type: custom:graphic-multitab-card

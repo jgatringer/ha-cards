@@ -816,7 +816,7 @@ var U = {
 	"table.add_rule": "Add rule",
 	"table.delete_rule": "Delete rule",
 	"table.state_map": "State texts",
-	"table.state_map_hint": "e.g. on → on, off → off in red",
+	"table.state_map_hint": "e.g. on → yes, off → no in red",
 	"table.add_state": "Add state",
 	"table.delete_state": "Delete state"
 }, Ke = {
@@ -1853,7 +1853,7 @@ function mt(e) {
 	return [...t];
 }
 // src/entity-table/entity-table-card.ts
-var ht = "0.5.0", gt = class extends L {
+var ht = "0.5.1", gt = class extends L {
 	constructor(...e) {
 		super(...e), this._entities = [];
 	}
