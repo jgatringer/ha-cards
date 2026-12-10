@@ -81,8 +81,8 @@ describe('normalizeConfig', () => {
 
 describe('validateConfig', () => {
   it('verlangt mindestens einen Tab und Karten mit type', () => {
-    expect(() => validateConfig({ type: 'x', tabs: [] })).toThrow(/mindestens/);
-    expect(() => validateConfig({ type: 'x', tabs: [{ card: {} as never }] })).toThrow(/Tab 1/);
+    expect(() => validateConfig({ type: 'x', tabs: [] })).toThrow(/at least one tab/);
+    expect(() => validateConfig({ type: 'x', tabs: [{ card: {} as never }] })).toThrow(/tab 1/);
     expect(() => validateConfig({ type: 'x', tabs: [{ label: 'leer' }] })).not.toThrow();
   });
 });

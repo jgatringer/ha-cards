@@ -19,9 +19,11 @@ import {
   stateMapToRows,
   updateColumn,
   type CellForm,
+  type NewRowTexts,
   type RowKind,
   type StateMapRow,
 } from './editor-model';
+import { localize, localizeOptional, type TranslationKey } from '../i18n';
 import type { Cell, CellConfig, ColorRule, ColumnConfig, TableConfig } from './types';
 
 type Selection =
@@ -33,80 +35,31 @@ type Selection =
 type Schema = Record<string, unknown>;
 type Hass = Record<string, unknown>;
 
-const LABELS: Record<string, string> = {
-  title: 'Titel',
-  name: 'Name',
-  align: 'Ausrichtung',
-  width: 'Breite',
-  row_kind: 'Zeilenart',
-  from: 'von',
-  to: 'bis',
-  repeat_from: 'von (n)',
-  repeat_to: 'bis (n)',
-  kind: 'Inhalt',
-  text: 'Text',
-  entity: 'Entität',
-  entities: 'Entitäten',
-  entities_text: 'Entitäten (mit Komma getrennt)',
-  separator: 'Trenner',
-  attribute: 'Attribut statt Zustand',
-  factor: 'Faktor',
-  precision: 'Nachkommastellen',
-  unit: 'Einheit',
-  hide_unit: 'Einheit ausblenden',
-  color: 'Farbe',
-  colspan: 'Spalten überspannen',
-  small: 'Klein',
-  bold: 'Fett',
-  highlight_max: 'Farbe Höchstwert',
-  highlight_min: 'Farbe Tiefstwert',
-  state: 'Zustand',
-  no_color: 'ohne Farbe',
-};
+type Translate = (key: TranslationKey, vars?: Record<string, string | number>) => string;
 
-const HELPERS: Record<string, string> = {
-  width: 'CSS, z. B. 32% oder 80px',
-  factor: 'z. B. 1000 für V → mV',
-  unit: 'leer = Einheit der Entität (nur ohne Faktor)',
-  color: 'CSS-Farbe, z. B. red oder #3399ff',
-  separator: 'Vorgabe /',
-  entity: 'In Wiederholzeilen: {n} = 1, 2 …, {nn} = 01, 02 …',
-  entities_text: '{n} = 1, 2 …, {nn} = 01, 02 …',
-  from: 'ab diesem Wert (nach Faktor)',
-  to: 'bis unter diesem Wert',
-  state: 'leer = leerer Zustand',
-};
-
-const ALIGN_OPTIONS = [
-  { value: '', label: 'Vorgabe der Spalte' },
-  { value: 'left', label: 'links' },
-  { value: 'center', label: 'Mitte' },
-  { value: 'right', label: 'rechts' },
+const alignOptions = (t: Translate, withDefault: boolean): Array<{ value: string; label: string }> => [
+  ...(withDefault ? [{ value: '', label: t('table.align.default') }] : []),
+  { value: 'left', label: t('table.align.left') },
+  { value: 'center', label: t('table.align.center') },
+  { value: 'right', label: t('table.align.right') },
 ];
 
-const KIND_OPTIONS = [
-  { value: 'empty', label: 'leer' },
-  { value: 'text', label: 'Text' },
-  { value: 'entity', label: 'Entität' },
-  { value: 'entities', label: 'Mehrere Entitäten' },
-];
+const kindOptions = (t: Translate): Array<{ value: string; label: string }> =>
+  (['empty', 'text', 'entity', 'entities'] as const).map((value) => ({ value, label: t(`table.kind.${value}`) }));
 
-const ROW_KIND_OPTIONS = [
-  { value: 'cells', label: 'Zeile' },
-  { value: 'repeat', label: 'Wiederholzeile' },
-  { value: 'separator', label: 'Trennlinie' },
-];
+const rowKindOptions = (t: Translate): Array<{ value: string; label: string }> =>
+  (['cells', 'repeat', 'separator'] as const).map((value) => ({ value, label: t(`table.row_kind.${value}`) }));
 
 const text = { text: {} };
 const select = (options: Array<{ value: string; label: string }>): Schema => ({ select: { mode: 'dropdown', options } });
 
-const COLUMN_SCHEMA = [
+const columnSchema = (t: Translate): Schema[] => [
   { name: 'name', selector: text },
   {
     type: 'grid',
     name: '',
     schema: [
-      { name: 'align', required: true, selector: select(ALIGN_OPTIONS.slice(1)) },
+      { name: 'align', required: true, selector: select(alignOptions(t, false)) },
       { name: 'width', selector: text },
     ],
   },
@@ -138,8 +91,8 @@ const STATE_MAP_SCHEMA = [
   },
 ];
 
-function cellSchema(kind: CellForm['kind'], repeat: boolean): Schema[] {
-  const schema: Schema[] = [{ name: 'kind', required: true, selector: select(KIND_OPTIONS) }];
+function cellSchema(t: Translate, kind: CellForm['kind'], repeat: boolean): Schema[] {
+  const schema: Schema[] = [{ name: 'kind', required: true, selector: select(kindOptions(t)) }];
   if (kind === 'empty') return schema;
   if (kind === 'text') {
     schema.push({ name: 'text', selector: text });
@@ -155,7 +108,7 @@ function cellSchema(kind: CellForm['kind'], repeat: boolean): Schema[] {
     schema.push({
       type: 'expandable',
       name: '',
-      title: 'Wert',
+      title: t('table.section.value'),
       expanded: true,
       schema: [
         {
@@ -175,7 +128,7 @@ function cellSchema(kind: CellForm['kind'], repeat: boolean): Schema[] {
       schema.push({
         type: 'expandable',
         name: '',
-        title: 'Höchst- und Tiefstwert der Spalte markieren',
+        title: t('table.section.highlight'),
         schema: [
           {
             type: 'grid',
@@ -192,14 +145,14 @@ function cellSchema(kind: CellForm['kind'], repeat: boolean): Schema[] {
   schema.push({
     type: 'expandable',
     name: '',
-    title: 'Darstellung',
+    title: t('table.section.display'),
     schema: [
       {
         type: 'grid',
         name: '',
         schema: [
           { name: 'color', selector: text },
-          { name: 'align', selector: select(ALIGN_OPTIONS) },
+          { name: 'align', selector: select(alignOptions(t, true)) },
           { name: 'colspan', selector: { number: { mode: 'box', min: 1, max: 12 } } },
           { name: 'small', selector: { boolean: {} } },
           { name: 'bold', selector: { boolean: {} } },
@@ -240,8 +193,11 @@ export class EntityTableCardEditor extends LitElement {
     this.dispatchEvent(new CustomEvent('config-changed', { detail: { config }, bubbles: true, composed: true }));
   }
 
-  private _label = (schema: { name: string }): string => LABELS[schema.name] ?? schema.name;
-  private _helper = (schema: { name: string }): string | undefined => HELPERS[schema.name];
+  private _t: Translate = (key, vars) => localize(this.hass, key, vars);
+  private _label = (schema: { name: string }): string => localizeOptional(this.hass, `table.field.${schema.name}`) ?? schema.name;
+  private _helper = (schema: { name: string }): string | undefined =>
+    localizeOptional(this.hass, `table.helper.${schema.name}`);
+  private _rowTexts = (): NewRowTexts => ({ row: this._t('table.new_row'), repeat: this._t('table.new_repeat_row') });
 
   private _form(data: Record<string, unknown>, schema: Schema[], handler: (value: Record<string, unknown>) => void): TemplateResult {
     return html`<ha-form
@@ -269,8 +225,8 @@ export class EntityTableCardEditor extends LitElement {
     const selected = this._selection?.kind === 'column' ? this._selection.index : undefined;
     return html`<div class="section">
       <div class="heading">
-        <span>Spalten</span>
-        ${this._iconButton('mdi:table-column-plus-after', 'Spalte hinzufügen', () => {
+        <span>${this._t('table.columns')}</span>
+        ${this._iconButton('mdi:table-column-plus-after', this._t('table.add_column'), () => {
           const next = addColumn(config);
           this._selection = { kind: 'column', index: next.columns.length - 1 };
           this._emit(next);
@@ -282,7 +238,7 @@ export class EntityTableCardEditor extends LitElement {
             class="chip ${selected === index ? 'selected' : ''}"
             @click=${() => (this._selection = selected === index ? undefined : { kind: 'column', index })}
           >
-            ${column.name || `Spalte ${index + 1}`}
+            ${column.name || this._t('table.column', { n: index + 1 })}
           </button>`,
         )}
       </div>
@@ -294,12 +250,12 @@ export class EntityTableCardEditor extends LitElement {
     const column = config.columns[index];
     return html`<div class="details">
       <div class="toolbar">
-        <span class="subtitle">Spalte ${index + 1}</span>
-        ${this._iconButton('mdi:arrow-left', 'Nach links', () => this._moveColumn(index, -1), index === 0)}
-        ${this._iconButton('mdi:arrow-right', 'Nach rechts', () => this._moveColumn(index, 1), index === config.columns.length - 1)}
+        <span class="subtitle">${this._t('table.column', { n: index + 1 })}</span>
+        ${this._iconButton('mdi:arrow-left', this._t('common.move_left'), () => this._moveColumn(index, -1), index === 0)}
+        ${this._iconButton('mdi:arrow-right', this._t('common.move_right'), () => this._moveColumn(index, 1), index === config.columns.length - 1)}
         ${this._iconButton(
           'mdi:delete',
-          'Spalte mit allen Zellen löschen',
+          this._t('table.delete_column'),
           () => this._emit(removeColumn(config, index)),
           config.columns.length <= 1,
           true,
@@ -307,7 +263,7 @@ export class EntityTableCardEditor extends LitElement {
       </div>
       ${this._form(
         { name: column.name ?? '', align: column.align ?? (index === 0 ? 'left' : 'right'), width: column.width ?? '' },
-        COLUMN_SCHEMA,
+        columnSchema(this._t),
         (value) => {
           const next: ColumnConfig = {};
           if (value.name) next.name = String(value.name);
@@ -333,21 +289,21 @@ export class EntityTableCardEditor extends LitElement {
     const selectedRow = selection && selection.kind !== 'column' ? selection.row : undefined;
     const insertAt = selectedRow === undefined ? undefined : selectedRow + 1;
     const add = (kind: RowKind): void => {
-      const next = addRow(config, kind, insertAt);
+      const next = addRow(config, kind, insertAt, this._rowTexts());
       this._selection = { kind: 'row', row: insertAt ?? next.rows.length - 1 };
       this._emit(next);
     };
     return html`<div class="section">
       <div class="heading">
-        <span>Zeilen</span>
-        <span class="hint">Zelle anklicken zum Bearbeiten, Zeilennummer für die Zeile</span>
+        <span>${this._t('table.rows')}</span>
+        <span class="hint">${this._t('table.rows_hint')}</span>
       </div>
       <div class="grid-wrap">
         <table class="grid">
           <thead>
             <tr>
               <th></th>
-              ${config.columns.map((column, index) => html`<th>${column.name || `Spalte ${index + 1}`}</th>`)}
+              ${config.columns.map((column, index) => html`<th>${column.name || this._t('table.column', { n: index + 1 })}</th>`)}
             </tr>
           </thead>
           <tbody>
@@ -356,9 +312,9 @@ export class EntityTableCardEditor extends LitElement {
         </table>
       </div>
       <div class="add-row">
-        <button class="text" @click=${() => add('cells')}><ha-icon icon="mdi:table-row-plus-after"></ha-icon>Zeile</button>
-        <button class="text" @click=${() => add('repeat')}><ha-icon icon="mdi:repeat"></ha-icon>Wiederholzeile</button>
-        <button class="text" @click=${() => add('separator')}><ha-icon icon="mdi:minus"></ha-icon>Trennlinie</button>
+        <button class="text" @click=${() => add('cells')}><ha-icon icon="mdi:table-row-plus-after"></ha-icon>${this._t('table.row_kind.cells')}</button>
+        <button class="text" @click=${() => add('repeat')}><ha-icon icon="mdi:repeat"></ha-icon>${this._t('table.row_kind.repeat')}</button>
+        <button class="text" @click=${() => add('separator')}><ha-icon icon="mdi:minus"></ha-icon>${this._t('table.row_kind.separator')}</button>
       </div>
       ${selectedRow !== undefined ? this._renderRowDetails(config, selectedRow) : nothing}
     </div>`;
@@ -370,7 +326,9 @@ export class EntityTableCardEditor extends LitElement {
     const selection = this._selection;
     const rowButton = html`<td
       class="rownum ${rowSelected && selection?.kind === 'row' ? 'selected' : ''}"
-      title=${kind === 'repeat' ? `Wiederholzeile ${row.repeat?.from}–${row.repeat?.to}` : 'Zeile bearbeiten'}
+      title=${kind === 'repeat'
+        ? this._t('table.repeat_row_title', { from: row.repeat?.from ?? '', to: row.repeat?.to ?? '' })
+        : this._t('table.edit_row')}
       @click=${() => (this._selection = { kind: 'row', row: rowIndex })}
     >
       ${kind === 'repeat' ? html`<ha-icon icon="mdi:repeat"></ha-icon>` : rowIndex + 1}
@@ -406,7 +364,7 @@ export class EntityTableCardEditor extends LitElement {
     const row = config.rows[rowIndex];
     const kind = rowKind(row);
     const selection = this._selection;
-    const schema: Schema[] = [{ name: 'row_kind', required: true, selector: select(ROW_KIND_OPTIONS) }];
+    const schema: Schema[] = [{ name: 'row_kind', required: true, selector: select(rowKindOptions(this._t)) }];
     if (kind === 'repeat') {
       schema.push({
         type: 'grid',
@@ -419,14 +377,14 @@ export class EntityTableCardEditor extends LitElement {
     }
     return html`<div class="details">
       <div class="toolbar">
-        <span class="subtitle">Zeile ${rowIndex + 1}</span>
-        ${this._iconButton('mdi:arrow-up', 'Nach oben', () => this._moveRow(rowIndex, -1), rowIndex === 0)}
-        ${this._iconButton('mdi:arrow-down', 'Nach unten', () => this._moveRow(rowIndex, 1), rowIndex === config.rows.length - 1)}
-        ${this._iconButton('mdi:content-copy', 'Zeile kopieren', () => {
+        <span class="subtitle">${this._t('table.row', { n: rowIndex + 1 })}</span>
+        ${this._iconButton('mdi:arrow-up', this._t('common.move_up'), () => this._moveRow(rowIndex, -1), rowIndex === 0)}
+        ${this._iconButton('mdi:arrow-down', this._t('common.move_down'), () => this._moveRow(rowIndex, 1), rowIndex === config.rows.length - 1)}
+        ${this._iconButton('mdi:content-copy', this._t('table.copy_row'), () => {
           this._selection = { kind: 'row', row: rowIndex + 1 };
           this._emit(duplicateRow(config, rowIndex));
         })}
-        ${this._iconButton('mdi:delete', 'Zeile löschen', () => {
+        ${this._iconButton('mdi:delete', this._t('table.delete_row'), () => {
           this._selection = undefined;
           this._emit(removeRow(config, rowIndex));
         }, false, true)}
@@ -439,7 +397,7 @@ export class EntityTableCardEditor extends LitElement {
           const from = Number(value.repeat_from);
           const to = Number(value.repeat_to);
           const repeat = Number.isInteger(from) && Number.isInteger(to) && from <= to ? { from, to } : row.repeat;
-          this._emit(setRowKind(config, rowIndex, nextKind, nextKind === 'repeat' ? repeat : undefined));
+          this._emit(setRowKind(config, rowIndex, nextKind, nextKind === 'repeat' ? repeat : undefined, this._rowTexts()));
         },
       )}
       ${selection?.kind === 'cell' && selection.row === rowIndex && kind !== 'separator'
@@ -466,12 +424,12 @@ export class EntityTableCardEditor extends LitElement {
       entities_text: (form.entities ?? []).join(', '),
       align: form.align ?? '',
     };
-    const columnName = config.columns[column]?.name || `Spalte ${column + 1}`;
+    const columnName = config.columns[column]?.name || this._t('table.column', { n: column + 1 });
     const valueCell = form.kind === 'entity' || form.kind === 'entities';
     const cellConfig: CellConfig = cell && typeof cell === 'object' ? cell : {};
     return html`<div class="cell-details">
-      <div class="subtitle">Zelle: Zeile ${rowIndex + 1}, ${columnName}</div>
-      ${this._form(data, cellSchema(form.kind, repeat), (value) => {
+      <div class="subtitle">${this._t('table.cell', { row: rowIndex + 1, column: columnName })}</div>
+      ${this._form(data, cellSchema(this._t, form.kind, repeat), (value) => {
         const next = { ...value } as unknown as CellForm & { entities_text?: string };
         next.kind = next.kind ?? form.kind;
         if (repeat && next.kind === 'entities') {
@@ -497,9 +455,9 @@ export class EntityTableCardEditor extends LitElement {
     };
     return html`<div class="list">
       <div class="list-heading">
-        <span>Farbregeln</span>
-        <span class="hint">erste passende gilt: Bereich von–bis oder ein Zustand</span>
-        ${this._iconButton('mdi:plus', 'Regel hinzufügen', () => save([...rules, { color: '' }]))}
+        <span>${this._t('table.color_rules')}</span>
+        <span class="hint">${this._t('table.color_rules_hint')}</span>
+        ${this._iconButton('mdi:plus', this._t('table.add_rule'), () => save([...rules, { color: '' }]))}
       </div>
       ${rules.map(
         (rule, index) => html`<div class="list-row">
@@ -508,7 +466,7 @@ export class EntityTableCardEditor extends LitElement {
             next[index] = value as unknown as ColorRule;
             save(next);
           })}
-          ${this._iconButton('mdi:delete', 'Regel löschen', () => save(rules.filter((_, i) => i !== index)), false, true)}
+          ${this._iconButton('mdi:delete', this._t('table.delete_rule'), () => save(rules.filter((_, i) => i !== index)), false, true)}
         </div>`,
       )}
     </div>`;
@@ -520,9 +478,9 @@ export class EntityTableCardEditor extends LitElement {
     };
     return html`<div class="list">
       <div class="list-heading">
-        <span>Zustandstexte</span>
-        <span class="hint">z. B. on → ein, off → aus in Rot</span>
-        ${this._iconButton('mdi:plus', 'Zustand hinzufügen', () => save([...rows, { state: `neu${rows.length + 1}` }]))}
+        <span>${this._t('table.state_map')}</span>
+        <span class="hint">${this._t('table.state_map_hint')}</span>
+        ${this._iconButton('mdi:plus', this._t('table.add_state'), () => save([...rows, { state: `neu${rows.length + 1}` }]))}
       </div>
       ${rows.map(
         (row, index) => html`<div class="list-row">
@@ -531,7 +489,7 @@ export class EntityTableCardEditor extends LitElement {
             next[index] = value as unknown as StateMapRow;
             save(next);
           })}
-          ${this._iconButton('mdi:delete', 'Zustand löschen', () => save(rows.filter((_, i) => i !== index)), false, true)}
+          ${this._iconButton('mdi:delete', this._t('table.delete_state'), () => save(rows.filter((_, i) => i !== index)), false, true)}
         </div>`,
       )}
     </div>`;

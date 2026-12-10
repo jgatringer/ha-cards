@@ -165,7 +165,7 @@ describe('validateConfig', () => {
   });
 
   it('meldet Zeilen mit mehr Zellen als Spalten', () => {
-    expect(() => validateConfig({ type: 'x', columns: [{}], rows: [{ cells: ['a', 'b'] }] })).toThrow(/Zeile 1/);
+    expect(() => validateConfig({ type: 'x', columns: [{}], rows: [{ cells: ['a', 'b'] }] })).toThrow(/row 1/);
   });
 
   it('meldet ungültige Wiederholbereiche', () => {

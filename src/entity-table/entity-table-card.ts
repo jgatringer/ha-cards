@@ -1,9 +1,10 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import './entity-table-card-editor';
+import { localize } from '../i18n';
 import { collectEntities, resolveTable, validateConfig } from './resolve';
 import type { Hass, Part, ResolvedCell, TableConfig } from './types';
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 
 export class EntityTableCard extends LitElement {
   static properties = {
@@ -27,8 +28,8 @@ export class EntityTableCard extends LitElement {
 
   static getStubConfig(): Omit<TableConfig, 'type'> {
     return {
-      columns: [{ name: 'Name' }, { name: 'Wert', align: 'right' }],
-      rows: [{ cells: ['Sonne', { entity: 'sun.sun' }] }],
+      columns: [{ name: localize(undefined, 'table.stub_first_column') }, { name: localize(undefined, 'table.stub_second_column'), align: 'right' }],
+      rows: [{ cells: [localize(undefined, 'table.stub_row'), { entity: 'sun.sun' }] }],
     };
   }
 
@@ -182,7 +183,7 @@ if (!window.customCards.some((card) => card.type === 'graphic-entity-table-card'
   window.customCards.push({
     type: 'graphic-entity-table-card',
     name: 'Graphic Entity Table Card',
-    description: 'Tabelle aus Entitäten; jeder Wert öffnet das Verlaufs-Popup',
+    description: localize(undefined, 'table.description'),
     preview: false,
     documentationURL: 'https://github.com/jgatringer/ha-cards',
   });

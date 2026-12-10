@@ -226,16 +226,24 @@ function trimTrailingEmpty(cells: Cell[]): Cell[] {
   return result;
 }
 
-export function newRow(kind: RowKind, width: number): RowConfig {
+/** Vorbelegter Text in der ersten Zelle neuer Zeilen; der Editor übergibt ihn in der Sprache von Home Assistant */
+export interface NewRowTexts {
+  row: string;
+  repeat: string;
+}
+
+const DEFAULT_ROW_TEXTS: NewRowTexts = { row: 'New row', repeat: 'Row {n}' };
+
+export function newRow(kind: RowKind, width: number, texts: NewRowTexts = DEFAULT_ROW_TEXTS): RowConfig {
   if (kind === 'separator') return { separator: true };
   const cells: Cell[] = Array<Cell>(width).fill(null);
-  cells[0] = kind === 'repeat' ? 'Zeile {n}' : 'Neue Zeile';
+  cells[0] = kind === 'repeat' ? texts.repeat : texts.row;
   return kind === 'repeat' ? { repeat: { from: 1, to: 4 }, cells } : { cells };
 }
 
-export function addRow(config: TableConfig, kind: RowKind, at?: number): TableConfig {
+export function addRow(config: TableConfig, kind: RowKind, at?: number, texts?: NewRowTexts): TableConfig {
   const rows = [...config.rows];
-  rows.splice(at ?? rows.length, 0, newRow(kind, config.columns.length));
+  rows.splice(at ?? rows.length, 0, newRow(kind, config.columns.length, texts));
   return { ...config, rows };
 }
 
@@ -254,13 +262,19 @@ export function moveRow(config: TableConfig, from: number, to: number): TableCon
   return rows === config.rows ? config : { ...config, rows };
 }
 
-export function setRowKind(config: TableConfig, index: number, kind: RowKind, repeat?: { from: number; to: number }): TableConfig {
+export function setRowKind(
+  config: TableConfig,
+  index: number,
+  kind: RowKind,
+  repeat?: { from: number; to: number },
+  texts?: NewRowTexts,
+): TableConfig {
   const rows = [...config.rows];
   const current = rows[index];
   if (kind === 'separator') {
     rows[index] = { separator: true };
   } else {
-    const cells = current.separator ? newRow('cells', config.columns.length).cells : current.cells;
+    const cells = current.separator ? newRow('cells', config.columns.length, texts).cells : current.cells;
     rows[index] = kind === 'repeat' ? { repeat: repeat ?? current.repeat ?? { from: 1, to: 4 }, cells } : { cells };
   }
   return { ...config, rows };

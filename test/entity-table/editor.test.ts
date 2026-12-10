@@ -11,7 +11,7 @@ const config: TableConfig = {
 
 async function editor(): Promise<{ element: EntityTableCardEditor; events: TableConfig[] }> {
   const element = document.createElement('graphic-entity-table-card-editor') as EntityTableCardEditor;
-  element.hass = { states: {} };
+  element.hass = { states: {}, locale: { language: 'de' } } as never;
   element.setConfig(config);
   const events: TableConfig[] = [];
   element.addEventListener('config-changed', (event) => events.push((event as CustomEvent).detail.config));
@@ -81,5 +81,23 @@ describe('Wiederholzeile im Editor', () => {
       new CustomEvent('value-changed', { detail: { value: { row_kind: 'repeat', repeat_from: 1, repeat_to: 16 } }, bubbles: true }),
     );
     expect(events[events.length - 1].rows[0].repeat).toEqual({ from: 1, to: 16 });
+  });
+});
+
+describe('Sprache des Editors', () => {
+  it('zeigt Englisch, wenn Home Assistant englisch ist', async () => {
+    const element = document.createElement('graphic-entity-table-card-editor') as EntityTableCardEditor;
+    element.hass = { states: {}, locale: { language: 'en' } } as never;
+    element.setConfig(config);
+    document.body.appendChild(element);
+    await element.updateComplete;
+    const headings = [...root(element).querySelectorAll('.heading > span:first-child')].map((span) => span.textContent);
+    expect(headings).toEqual(['Columns', 'Rows']);
+  });
+
+  it('zeigt Deutsch, wenn Home Assistant deutsch ist', async () => {
+    const { element } = await editor();
+    const headings = [...root(element).querySelectorAll('.heading > span:first-child')].map((span) => span.textContent);
+    expect(headings).toEqual(['Spalten', 'Zeilen']);
   });
 });

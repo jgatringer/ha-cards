@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import './multitab-card-editor';
+import { localize } from '../i18n';
 import { initialTab, normalizeConfig, rememberKey, validateConfig } from './normalize';
 import type { CardConfig, CardHelpers, Hass, LegacyConfig, LovelaceCard, MultitabConfig, TabStyle } from './types';
 
@@ -82,8 +83,8 @@ export class MultitabCard extends LitElement {
   static getStubConfig(): Omit<MultitabConfig, 'type'> {
     return {
       tabs: [
-        { label: 'Tab 1', icon: 'mdi:numeric-1-box-outline', card: { type: 'markdown', content: 'Erster Tab' } },
-        { label: 'Tab 2', icon: 'mdi:numeric-2-box-outline', card: { type: 'markdown', content: 'Zweiter Tab' } },
+        { label: 'Tab 1', icon: 'mdi:numeric-1-box-outline', card: { type: 'markdown', content: localize(undefined, 'multitab.stub_first') } },
+        { label: 'Tab 2', icon: 'mdi:numeric-2-box-outline', card: { type: 'markdown', content: localize(undefined, 'multitab.stub_second') } },
       ],
     };
   }
@@ -218,7 +219,7 @@ export class MultitabCard extends LitElement {
         )}
       </div>
       <div class="panel" role="tabpanel">
-        ${card ?? (tab?.card ? nothing : html`<div class="empty">Keine Karte in diesem Tab</div>`)}
+        ${card ?? (tab?.card ? nothing : html`<div class="empty">${localize(this._hass, 'multitab.empty_tab')}</div>`)}
       </div>
     </div>`;
   }
@@ -309,7 +310,7 @@ if (!window.customCards.some((card) => card.type === 'graphic-multitab-card')) {
   window.customCards.push({
     type: 'graphic-multitab-card',
     name: 'Graphic Multitab Card',
-    description: 'Tabs mit beliebigen Karten, verschachtelbar, mit grafischem Editor',
+    description: localize(undefined, 'multitab.description'),
     preview: true,
     documentationURL: 'https://github.com/jgatringer/ha-cards',
   });

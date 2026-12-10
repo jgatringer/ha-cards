@@ -39,7 +39,7 @@ function convertTab(tab: LegacyTab): TabConfig {
 /** Liest das eigene Format und das von custom:tabbed-card und liefert immer das eigene. */
 export function normalizeConfig(input: MultitabConfig | LegacyConfig): MultitabConfig {
   if (!input || !Array.isArray(input.tabs)) {
-    throw new Error('graphic-multitab-card: tabs fehlt');
+    throw new Error('graphic-multitab-card: tabs is missing');
   }
   if (!isLegacyConfig(input as unknown as Record<string, unknown>)) {
     return { ...(input as MultitabConfig), tabs: input.tabs.map((tab) => ({ ...(tab as TabConfig) })) };
@@ -65,11 +65,11 @@ export function normalizeConfig(input: MultitabConfig | LegacyConfig): MultitabC
 
 export function validateConfig(config: MultitabConfig): void {
   if (!Array.isArray(config.tabs) || config.tabs.length === 0) {
-    throw new Error('graphic-multitab-card: mindestens ein Tab nötig');
+    throw new Error('graphic-multitab-card: at least one tab is required');
   }
   config.tabs.forEach((tab, index) => {
     if (tab.card !== undefined && (typeof tab.card !== 'object' || typeof tab.card.type !== 'string')) {
-      throw new Error(`graphic-multitab-card: Tab ${index + 1} hat eine Karte ohne type`);
+      throw new Error(`graphic-multitab-card: tab ${index + 1} has a card without type`);
     }
   });
 }

@@ -1,37 +1,13 @@
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
+import { localize, localizeOptional } from '../i18n';
 import { normalizeConfig } from './normalize';
 import type { CardConfig, Hass, LegacyConfig, MultitabConfig, TabConfig, TabStyle } from './types';
 
 type FormData = Record<string, unknown>;
 
-const LABELS: Record<string, string> = {
-  title: 'Titel',
-  icon: 'Symbol',
-  default_tab: 'Start-Tab (0 = erster)',
-  remember: 'Zuletzt gewählten Tab merken',
-  style: 'Aussehen',
-  active_color: 'Farbe aktiver Tab',
-  inactive_color: 'Farbe übrige Tabs',
-  font_size: 'Schriftgröße',
-  icon_size: 'Symbolgröße',
-  tab_height: 'Tab-Höhe',
-  tab_padding: 'Innenabstand links/rechts',
-  compact: 'Tabs nur so breit wie ihr Inhalt',
-  label: 'Name',
-};
-
-const HELPERS: Record<string, string> = {
-  active_color: 'CSS-Farbe, z. B. orange oder #ff9800',
-  inactive_color: 'CSS-Farbe, z. B. rgba(0, 102, 255, 0.8)',
-  font_size: 'z. B. 12px',
-  icon_size: 'z. B. 18px',
-  tab_height: 'z. B. 28px',
-  tab_padding: 'z. B. 2px',
-};
-
 const text = { text: {} };
 
-const GENERAL_SCHEMA = [
+const generalSchema = (appearance: string): Array<Record<string, unknown>> => [
   {
     type: 'grid',
     name: '',
@@ -51,7 +27,7 @@ const GENERAL_SCHEMA = [
   {
     type: 'expandable',
     name: 'style',
-    title: 'Aussehen',
+    title: appearance,
     schema: [
       {
         type: 'grid',
@@ -160,7 +136,7 @@ export class MultitabCardEditor extends LitElement {
         this._ready = true;
       })
       .catch((error: unknown) => {
-        console.error('graphic-multitab-card: Karteneditor von Home Assistant nicht ladbar', error);
+        console.error('graphic-multitab-card: cannot load the Home Assistant card editor', error);
         this._ready = true;
       });
   }
@@ -172,8 +148,10 @@ export class MultitabCardEditor extends LitElement {
     );
   }
 
-  private _computeLabel = (schema: { name: string }): string => LABELS[schema.name] ?? schema.name;
-  private _computeHelper = (schema: { name: string }): string | undefined => HELPERS[schema.name];
+  private _computeLabel = (schema: { name: string }): string =>
+    localizeOptional(this.hass, `multitab.field.${schema.name}`) ?? schema.name;
+  private _computeHelper = (schema: { name: string }): string | undefined =>
+    localizeOptional(this.hass, `multitab.helper.${schema.name}`);
 
   private _generalChanged(event: CustomEvent<{ value: FormData }>): void {
     event.stopPropagation();
@@ -230,10 +208,10 @@ export class MultitabCardEditor extends LitElement {
   }
 
   private _renderCardArea(tab: TabConfig): TemplateResult {
-    if (!this._ready) return html`<div class="hint">Lade Karteneditor …</div>`;
+    if (!this._ready) return html`<div class="hint">${localize(this.hass, 'multitab.loading_editor')}</div>`;
     if (this._picking || !tab.card) {
       return html`${tab.card
-          ? html`<button class="link" @click=${() => (this._picking = false)}>Abbrechen, Karte behalten</button>`
+          ? html`<button class="link" @click=${() => (this._picking = false)}>${localize(this.hass, 'multitab.keep_card')}</button>`
           : nothing}
         <hui-card-picker .hass=${this.hass} .lovelace=${this.lovelace} @config-changed=${this._cardChanged}></hui-card-picker>`;
     }
@@ -260,7 +238,7 @@ export class MultitabCardEditor extends LitElement {
       <ha-form
         .hass=${this.hass}
         .data=${general}
-        .schema=${GENERAL_SCHEMA}
+        .schema=${generalSchema(localize(this.hass, 'multitab.field.style'))}
         .computeLabel=${this._computeLabel}
         .computeHelper=${this._computeHelper}
         @value-changed=${this._generalChanged}
@@ -280,7 +258,7 @@ export class MultitabCardEditor extends LitElement {
             </button>`,
           )}
         </div>
-        <button class="icon" title="Tab hinzufügen" @click=${this._addTab}><ha-icon icon="mdi:plus"></ha-icon></button>
+        <button class="icon" title=${localize(this.hass, 'multitab.add_tab')} @click=${this._addTab}><ha-icon icon="mdi:plus"></ha-icon></button>
       </div>
 
       <div class="toolbar">
@@ -293,23 +271,23 @@ export class MultitabCardEditor extends LitElement {
           @value-changed=${this._tabChanged}
         ></ha-form>
         <div class="actions">
-          <button class="icon" title="Nach links" ?disabled=${this._selected === 0} @click=${() => this._move(-1)}>
+          <button class="icon" title=${localize(this.hass, 'common.move_left')} ?disabled=${this._selected === 0} @click=${() => this._move(-1)}>
             <ha-icon icon="mdi:arrow-left"></ha-icon>
           </button>
           <button
             class="icon"
-            title="Nach rechts"
+            title=${localize(this.hass, 'common.move_right')}
             ?disabled=${this._selected === config.tabs.length - 1}
             @click=${() => this._move(1)}
           >
             <ha-icon icon="mdi:arrow-right"></ha-icon>
           </button>
-          <button class="icon" title="Andere Karte wählen" @click=${() => (this._picking = true)}>
+          <button class="icon" title=${localize(this.hass, 'multitab.change_card')} @click=${() => (this._picking = true)}>
             <ha-icon icon="mdi:swap-horizontal"></ha-icon>
           </button>
           <button
             class="icon danger"
-            title="Tab löschen"
+            title=${localize(this.hass, 'multitab.delete_tab')}
             ?disabled=${config.tabs.length <= 1}
             @click=${this._removeTab}
           >

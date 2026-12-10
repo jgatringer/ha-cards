@@ -128,7 +128,7 @@ describe('Zeilen', () => {
   it('fügt Zeilenarten an', () => {
     const config = addRow(addRow(addRow(table(), 'cells'), 'separator'), 'repeat');
     expect(config.rows.slice(3).map(rowKind)).toEqual(['cells', 'separator', 'repeat']);
-    expect(config.rows[3].cells).toEqual(['Neue Zeile', null, null]);
+    expect(config.rows[3].cells).toEqual(['New row', null, null]);
     expect(config.rows[5].repeat).toEqual({ from: 1, to: 4 });
   });
 
@@ -139,7 +139,7 @@ describe('Zeilen', () => {
     expect(copy.rows[1].cells).not.toBe(copy.rows[0].cells);
     expect(setRowKind(table(), 0, 'repeat', { from: 1, to: 16 }).rows[0].repeat).toEqual({ from: 1, to: 16 });
     expect(setRowKind(table(), 2, 'cells').rows[2]).toEqual({ cells: ['Z{n}', null, { entity: 'sensor.z_{nn}' }] });
-    expect(setRowKind(table(), 1, 'cells').rows[1].cells).toEqual(['Neue Zeile', null, null]);
+    expect(setRowKind(table(), 1, 'cells').rows[1].cells).toEqual(['New row', null, null]);
   });
 
   it('setzt Zellen und füllt Lücken', () => {
