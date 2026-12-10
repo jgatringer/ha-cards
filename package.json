@@ -1,6 +1,6 @@
 {
   "name": "ha-cards",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Eigene Lovelace-Karten für Home Assistant: Entity Table Card, Multitab Card",
   "scripts": {
     "build": "vite build",

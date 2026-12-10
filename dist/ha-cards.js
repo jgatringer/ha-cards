@@ -714,7 +714,7 @@ function De(e) {
 	return [...t];
 }
 // src/entity-table/entity-table-card.ts
-var Oe = "0.2.0", ke = class extends q {
+var Oe = "0.2.1", ke = class extends q {
 	constructor(...e) {
 		super(...e), this._entities = [];
 	}
@@ -1305,6 +1305,10 @@ var qe = class extends q {
       padding: 0 0 8px;
       font-family: inherit;
     }
+    .card {
+      border-left: 2px solid var(--divider-color);
+      padding-left: 12px;
+    }
     .hint {
       color: var(--secondary-text-color);
       padding: 8px 0;
@@ -1511,6 +1515,9 @@ var Ze = class extends q {
       color: var(--multitab-inactive-color, var(--secondary-text-color));
       --mdc-icon-size: var(--multitab-icon-size, 20px);
       -webkit-tap-highlight-color: transparent;
+    }
+    .compact .tabs {
+      column-gap: 8px;
     }
     .compact .tab {
       flex: 0 0 auto;

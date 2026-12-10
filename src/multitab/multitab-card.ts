@@ -268,6 +268,9 @@ export class MultitabCard extends LitElement {
       --mdc-icon-size: var(--multitab-icon-size, 20px);
       -webkit-tap-highlight-color: transparent;
     }
+    .compact .tabs {
+      column-gap: 8px;
+    }
     .compact .tab {
       flex: 0 0 auto;
     }

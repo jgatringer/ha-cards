@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type PropertyValues, type TemplateResul
 import { collectEntities, resolveTable, validateConfig } from './resolve';
 import type { Hass, Part, ResolvedCell, TableConfig } from './types';
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 
 export class EntityTableCard extends LitElement {
   static properties = {

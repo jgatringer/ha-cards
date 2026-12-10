@@ -409,6 +409,10 @@ export class MultitabCardEditor extends LitElement {
       padding: 0 0 8px;
       font-family: inherit;
     }
+    .card {
+      border-left: 2px solid var(--divider-color);
+      padding-left: 12px;
+    }
     .hint {
       color: var(--secondary-text-color);
       padding: 8px 0;
