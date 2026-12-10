@@ -1,5 +1,12 @@
 # HA Cards
 
+> [!IMPORTANT]
+> **Dieses Repository ist archiviert.** Ab v1.0.0 liegen die Karten in eigenen Repositories:
+> [graphic-entity-table-card](https://github.com/jgatringer/graphic-entity-table-card) und
+> [graphic-multitab-card](https://github.com/jgatringer/graphic-multitab-card).
+> Zum Umstieg „HA Cards“ im Marketplace entfernen, dann die gewünschten Karten installieren. Die Kartentypen
+> bleiben gleich, Dashboards müssen nicht angepasst werden.
+
 ![HA Cards – Dashboard-Karten mit grafischem Editor](docs/banner.png)
 
 [English](README.md) | **Deutsch**

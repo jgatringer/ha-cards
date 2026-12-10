@@ -1,5 +1,12 @@
 # HA Cards
 
+> [!IMPORTANT]
+> **This repository is archived.** From v1.0.0 the cards live in their own repositories:
+> [graphic-entity-table-card](https://github.com/jgatringer/graphic-entity-table-card) and
+> [graphic-multitab-card](https://github.com/jgatringer/graphic-multitab-card).
+> To switch, remove "HA Cards" in the Marketplace, then install the cards you need. The card types stay the
+> same, dashboards need no change.
+
 ![HA Cards – dashboard cards with a visual editor](docs/banner.png)
 
 **English** | [Deutsch](README.de.md)
