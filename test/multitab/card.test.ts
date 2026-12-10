@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 async function mount(config: Record<string, unknown>): Promise<MultitabCard> {
-  const card = document.createElement('multitab-card') as MultitabCard;
+  const card = document.createElement('graphic-multitab-card') as MultitabCard;
   card.setConfig(config as never);
   card.hass = { states: {} };
   document.body.appendChild(card);
@@ -35,14 +35,14 @@ async function mount(config: Record<string, unknown>): Promise<MultitabCard> {
 }
 
 const config = {
-  type: 'custom:multitab-card',
+  type: 'custom:graphic-multitab-card',
   tabs: [
     { label: 'Eins', icon: 'mdi:numeric-1', card: { type: 'markdown', content: 'A' } },
     { label: 'Zwei', card: { type: 'markdown', content: 'B' } },
   ],
 };
 
-describe('multitab-card', () => {
+describe('graphic-multitab-card', () => {
   it('zeigt die Tabs und erzeugt nur die Karte des offenen Tabs', async () => {
     const card = await mount(config);
     const tabs = card.shadowRoot!.querySelectorAll('.tab');
@@ -79,7 +79,7 @@ describe('multitab-card', () => {
 
   it('liest das tabbed-card-Format und startet mit defaultTabIndex', async () => {
     const card = await mount({
-      type: 'custom:multitab-card',
+      type: 'custom:graphic-multitab-card',
       options: { defaultTabIndex: 1 },
       styles: { '--mdc-theme-primary': 'orange' },
       tabs: [

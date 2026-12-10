@@ -82,7 +82,7 @@ describe('formatValue', () => {
 
 describe('resolveTable', () => {
   const base: TableConfig = {
-    type: 'custom:entity-table-card',
+    type: 'custom:graphic-entity-table-card',
     columns: [{ name: 'Wert' }, { align: 'right' }, { align: 'right' }],
     rows: [],
   };

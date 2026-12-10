@@ -3,7 +3,7 @@ import { initialTab, isLegacyConfig, normalizeConfig, rememberKey, validateConfi
 import type { LegacyConfig, MultitabConfig } from '../../src/multitab/types';
 
 const legacy: LegacyConfig = {
-  type: 'custom:multitab-card',
+  type: 'custom:graphic-multitab-card',
   title: 'Haus-Status',
   icon: 'mdi:home-automation',
   options: { defaultTabIndex: 1 },
@@ -26,7 +26,7 @@ const legacy: LegacyConfig = {
 describe('normalizeConfig', () => {
   it('übernimmt das tabbed-card-Format vollständig', () => {
     expect(normalizeConfig(legacy)).toEqual({
-      type: 'custom:multitab-card',
+      type: 'custom:graphic-multitab-card',
       title: 'Haus-Status',
       icon: 'mdi:home-automation',
       layout_options: { grid_columns: 5 },
@@ -102,7 +102,7 @@ describe('initialTab', () => {
 describe('rememberKey', () => {
   it('hängt an Titel und Tab-Namen', () => {
     expect(rememberKey({ type: 'x', title: 'Haus', tabs: [{ label: 'A' }, { icon: 'mdi:x' }, {}] })).toBe(
-      'multitab-card:Haus:A|mdi:x|2',
+      'graphic-multitab-card:Haus:A|mdi:x|2',
     );
   });
 });

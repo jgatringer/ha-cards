@@ -5,15 +5,15 @@ sind da.
 
 | Karte | Typ | Zweck |
 |---|---|---|
-| Entity Table Card | `custom:entity-table-card` | Tabelle aus Entitäten, jeder Wert öffnet das Verlaufs-Popup |
-| Multitab Card | `custom:multitab-card` | Tabs mit beliebigen Karten, verschachtelbar, mit grafischem Editor |
+| Graphic Entity Table Card | `custom:graphic-entity-table-card` | Tabelle aus Entitäten, jeder Wert öffnet das Verlaufs-Popup |
+| Graphic Multitab Card | `custom:graphic-multitab-card` | Tabs mit beliebigen Karten, verschachtelbar, mit grafischem Editor |
 
 ## Installation
 
 HACS → ⋮ → Benutzerdefinierte Repositories → `https://github.com/jgatringer/ha-cards`, Typ „Dashboard“.
 Danach „HA Cards“ herunterladen und die Seite neu laden.
 
-## Entity Table Card
+## Graphic Entity Table Card
 
 Kompakte Übersichten, die sonst als Markdown-Karte mit Jinja und HTML gebaut werden, etwa Zellspannungen
 mehrerer Akkupacks nebeneinander. Bearbeiten im grafischen Editor: Spalten als Liste, Zeilen als Raster, ein Klick
@@ -23,7 +23,7 @@ Farbregeln, Zustandstexte, Höchst-/Tiefstwert). Alles geht auch als YAML.
 ### Beispiel
 
 ```yaml
-type: custom:entity-table-card
+type: custom:graphic-entity-table-card
 title: Akku
 columns:
   - name: JK BMS
@@ -107,14 +107,14 @@ Gelten in einer Zelle, in `entities`-Einträgen und in `defaults`.
 
 Nicht verfügbare Werte erscheinen als `–`. Die Zahlen werden in der Sprache der Oberfläche formatiert.
 
-## Multitab Card
+## Graphic Multitab Card
 
-Tabs mit Text und Symbol, darin beliebige Karten, auch wieder eine Multitab Card. Alles lässt sich im
+Tabs mit Text und Symbol, darin beliebige Karten, auch wieder eine Graphic Multitab Card. Alles lässt sich im
 grafischen Editor einstellen: Tabs anlegen, verschieben, löschen, Name und Symbol, die Karte im Tab mit dem
 normalen Karteneditor von Home Assistant, dazu Farben und Größen.
 
 ```yaml
-type: custom:multitab-card
+type: custom:graphic-multitab-card
 title: Haus-Status
 icon: mdi:home-automation
 remember: true
@@ -129,7 +129,7 @@ tabs:
   - label: Strom
     icon: mdi:flash-outline
     card:
-      type: custom:multitab-card
+      type: custom:graphic-multitab-card
       tabs:
         - label: AC
           card: { type: energy-usage-graph }
@@ -155,7 +155,7 @@ tabs:
 
 Die Karte liest das Format von `custom:tabbed-card` direkt: `attributes.label`/`icon`, `styles` mit den
 `--mdc-…`-Variablen, `options.defaultTabIndex` und `minWidth`. Es reicht, `type` auf
-`custom:multitab-card` zu ändern. Speichert man die Karte im grafischen Editor, schreibt er das neue Format.
+`custom:graphic-multitab-card` zu ändern. Speichert man die Karte im grafischen Editor, schreibt er das neue Format.
 
 Karten, die ihren Code erst nachladen (z. B. die Sankey-Karte), werden nach dem Laden neu erzeugt und
 bekommen den Zustand von Home Assistant; sie bleiben also nicht leer.
@@ -163,6 +163,20 @@ bekommen den Zustand von Home Assistant; sie bleiben also nicht leer.
 Der Karteneditor im Tab nutzt die Elemente `hui-card-element-editor` und `hui-card-picker` von Home
 Assistant, wie die eingebauten Stapel-Karten. Das ist keine offizielle Schnittstelle und kann nach einem
 Update von Home Assistant eine Anpassung brauchen.
+
+## Herkunft
+
+Beide Karten sind Neuentwicklungen. Sie übernehmen keinen Code, wohl aber Idee und Konfigurationsformat
+der folgenden Vorbilder:
+
+| Karte | Abgeleitet von | Was übernommen ist |
+|---|---|---|
+| Graphic Multitab Card | [kinghat/tabbed-card](https://github.com/kinghat/tabbed-card) (MIT) | Idee der Tab-Karte und ihr YAML-Format (`tabs`, `attributes.label/icon`, `styles` mit `--mdc-*`-Variablen, `options.defaultTabIndex`), damit bestehende Konfigurationen ohne Umbau laufen. Neu: grafischer Editor, eigenes kürzeres Format, Nachladen von Karten ohne Zusatzskript. |
+| Graphic Entity Table Card | [Markdown-Karte](https://www.home-assistant.io/dashboards/markdown/) von Home Assistant mit HTML-Tabelle und Jinja-Vorlagen | Aufbau der Tabelle (Spalten, Zeilen, Wiederholzeilen für Zellen 1–16, Farben für Höchst- und Tiefstwert). Neu: jeder Wert öffnet das Verlaufs-Popup, grafischer Editor statt Vorlagen. |
+
+Der Karteneditor im Tab der Multitab Card nutzt Elemente des Home-Assistant-Frontends
+([home-assistant/frontend](https://github.com/home-assistant/frontend), Apache-2.0): `hui-card-element-editor`
+und `hui-card-picker`. Sie werden zur Laufzeit aus Home Assistant geladen, nicht mitgeliefert.
 
 ## Entwicklung
 

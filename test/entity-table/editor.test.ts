@@ -4,13 +4,13 @@ import type { EntityTableCardEditor } from '../../src/entity-table/entity-table-
 import type { TableConfig } from '../../src/entity-table/types';
 
 const config: TableConfig = {
-  type: 'custom:entity-table-card',
+  type: 'custom:graphic-entity-table-card',
   columns: [{ name: 'Name' }, { name: 'Wert' }],
   rows: [{ cells: ['SoC', { entity: 'sensor.soc' }] }, { separator: true }],
 };
 
 async function editor(): Promise<{ element: EntityTableCardEditor; events: TableConfig[] }> {
-  const element = document.createElement('entity-table-card-editor') as EntityTableCardEditor;
+  const element = document.createElement('graphic-entity-table-card-editor') as EntityTableCardEditor;
   element.hass = { states: {} };
   element.setConfig(config);
   const events: TableConfig[] = [];
@@ -24,8 +24,8 @@ const root = (element: EntityTableCardEditor): ShadowRoot => element.shadowRoot 
 
 describe('Editor der Tabelle', () => {
   it('liefert die Karte als Editor', () => {
-    const card = customElements.get('entity-table-card') as unknown as { getConfigElement: () => HTMLElement };
-    expect(card.getConfigElement().tagName).toBe('ENTITY-TABLE-CARD-EDITOR');
+    const card = customElements.get('graphic-entity-table-card') as unknown as { getConfigElement: () => HTMLElement };
+    expect(card.getConfigElement().tagName).toBe('GRAPHIC-ENTITY-TABLE-CARD-EDITOR');
   });
 
   it('zeigt Spalten und Zeilen als Raster', async () => {

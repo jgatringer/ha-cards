@@ -11,9 +11,9 @@ const hass: Hass = {
 };
 
 async function mount(): Promise<EntityTableCard> {
-  const card = document.createElement('entity-table-card') as EntityTableCard;
+  const card = document.createElement('graphic-entity-table-card') as EntityTableCard;
   card.setConfig({
-    type: 'custom:entity-table-card',
+    type: 'custom:graphic-entity-table-card',
     columns: [{ name: 'Name' }, { name: 'Wert' }],
     rows: [{ cells: ['SoC', { entity: 'sensor.soc' }] }],
   });
@@ -23,7 +23,7 @@ async function mount(): Promise<EntityTableCard> {
   return card;
 }
 
-describe('entity-table-card', () => {
+describe('graphic-entity-table-card', () => {
   it('zeigt Wert und Einheit', async () => {
     const card = await mount();
     const cell = card.shadowRoot!.querySelectorAll('tbody td')[1];
@@ -41,7 +41,7 @@ describe('entity-table-card', () => {
   });
 
   it('lehnt ungültige Konfiguration ab', () => {
-    const card = document.createElement('entity-table-card') as EntityTableCard;
+    const card = document.createElement('graphic-entity-table-card') as EntityTableCard;
     expect(() => card.setConfig({ type: 'x', columns: [], rows: [] })).toThrow(/columns/);
   });
 });

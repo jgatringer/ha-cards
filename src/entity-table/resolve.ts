@@ -25,17 +25,17 @@ export interface ExpandedRow {
 
 export function validateConfig(config: TableConfig): void {
   if (!Array.isArray(config.columns) || config.columns.length === 0) {
-    throw new Error('entity-table-card: columns fehlt oder ist leer');
+    throw new Error('graphic-entity-table-card: columns fehlt oder ist leer');
   }
   if (!Array.isArray(config.rows)) {
-    throw new Error('entity-table-card: rows fehlt');
+    throw new Error('graphic-entity-table-card: rows fehlt');
   }
   config.rows.forEach((row, index) => {
     const number = index + 1;
     if (row.repeat) {
       const { from, to } = row.repeat;
       if (!Number.isInteger(from) || !Number.isInteger(to) || from > to) {
-        throw new Error(`entity-table-card: Zeile ${number}: repeat braucht ganze Zahlen from <= to`);
+        throw new Error(`graphic-entity-table-card: Zeile ${number}: repeat braucht ganze Zahlen from <= to`);
       }
     }
     const width = (row.cells ?? []).reduce<number>(
@@ -44,7 +44,7 @@ export function validateConfig(config: TableConfig): void {
     );
     if (width > config.columns.length) {
       throw new Error(
-        `entity-table-card: Zeile ${number} hat ${width} Zellen, aber nur ${config.columns.length} Spalten`,
+        `graphic-entity-table-card: Zeile ${number} hat ${width} Zellen, aber nur ${config.columns.length} Spalten`,
       );
     }
   });

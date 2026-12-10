@@ -20,7 +20,7 @@ import {
 import type { TableConfig } from '../../src/entity-table/types';
 
 const table = (): TableConfig => ({
-  type: 'custom:entity-table-card',
+  type: 'custom:graphic-entity-table-card',
   columns: [{ name: 'A' }, { name: 'B', align: 'right' }, { name: 'C', align: 'right' }],
   rows: [
     { cells: ['SoC', { entity: 'sensor.a' }, { entity: 'sensor.b' }] },

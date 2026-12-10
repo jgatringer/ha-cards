@@ -39,7 +39,7 @@ function convertTab(tab: LegacyTab): TabConfig {
 /** Liest das eigene Format und das von custom:tabbed-card und liefert immer das eigene. */
 export function normalizeConfig(input: MultitabConfig | LegacyConfig): MultitabConfig {
   if (!input || !Array.isArray(input.tabs)) {
-    throw new Error('multitab-card: tabs fehlt');
+    throw new Error('graphic-multitab-card: tabs fehlt');
   }
   if (!isLegacyConfig(input as unknown as Record<string, unknown>)) {
     return { ...(input as MultitabConfig), tabs: input.tabs.map((tab) => ({ ...(tab as TabConfig) })) };
@@ -65,11 +65,11 @@ export function normalizeConfig(input: MultitabConfig | LegacyConfig): MultitabC
 
 export function validateConfig(config: MultitabConfig): void {
   if (!Array.isArray(config.tabs) || config.tabs.length === 0) {
-    throw new Error('multitab-card: mindestens ein Tab nötig');
+    throw new Error('graphic-multitab-card: mindestens ein Tab nötig');
   }
   config.tabs.forEach((tab, index) => {
     if (tab.card !== undefined && (typeof tab.card !== 'object' || typeof tab.card.type !== 'string')) {
-      throw new Error(`multitab-card: Tab ${index + 1} hat eine Karte ohne type`);
+      throw new Error(`graphic-multitab-card: Tab ${index + 1} hat eine Karte ohne type`);
     }
   });
 }
@@ -84,5 +84,5 @@ export function initialTab(config: MultitabConfig, remembered: number | undefine
 /** Schlüssel zum Merken des gewählten Tabs; hängt an Titel und Tab-Namen, nicht an den Karten darin */
 export function rememberKey(config: MultitabConfig): string {
   const labels = config.tabs.map((tab, index) => tab.label ?? tab.icon ?? String(index));
-  return `multitab-card:${config.title ?? ''}:${labels.join('|')}`;
+  return `graphic-multitab-card:${config.title ?? ''}:${labels.join('|')}`;
 }

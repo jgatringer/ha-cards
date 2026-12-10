@@ -76,7 +76,7 @@ export class MultitabCard extends LitElement {
   }
 
   static getConfigElement(): HTMLElement {
-    return document.createElement('multitab-card-editor');
+    return document.createElement('graphic-multitab-card-editor');
   }
 
   static getStubConfig(): Omit<MultitabConfig, 'type'> {
@@ -300,15 +300,15 @@ export class MultitabCard extends LitElement {
   `;
 }
 
-if (!customElements.get('multitab-card')) {
-  customElements.define('multitab-card', MultitabCard);
+if (!customElements.get('graphic-multitab-card')) {
+  customElements.define('graphic-multitab-card', MultitabCard);
 }
 
 window.customCards = window.customCards ?? [];
-if (!window.customCards.some((card) => card.type === 'multitab-card')) {
+if (!window.customCards.some((card) => card.type === 'graphic-multitab-card')) {
   window.customCards.push({
-    type: 'multitab-card',
-    name: 'Multitab Card',
+    type: 'graphic-multitab-card',
+    name: 'Graphic Multitab Card',
     description: 'Tabs mit beliebigen Karten, verschachtelbar, mit grafischem Editor',
     preview: true,
     documentationURL: 'https://github.com/jgatringer/ha-cards',

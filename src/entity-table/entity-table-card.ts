@@ -3,7 +3,7 @@ import './entity-table-card-editor';
 import { collectEntities, resolveTable, validateConfig } from './resolve';
 import type { Hass, Part, ResolvedCell, TableConfig } from './types';
 
-const VERSION = '0.3.1';
+const VERSION = '0.4.0';
 
 export class EntityTableCard extends LitElement {
   static properties = {
@@ -22,7 +22,7 @@ export class EntityTableCard extends LitElement {
   }
 
   static getConfigElement(): HTMLElement {
-    return document.createElement('entity-table-card-editor');
+    return document.createElement('graphic-entity-table-card-editor');
   }
 
   static getStubConfig(): Omit<TableConfig, 'type'> {
@@ -167,8 +167,8 @@ export class EntityTableCard extends LitElement {
   `;
 }
 
-if (!customElements.get('entity-table-card')) {
-  customElements.define('entity-table-card', EntityTableCard);
+if (!customElements.get('graphic-entity-table-card')) {
+  customElements.define('graphic-entity-table-card', EntityTableCard);
 }
 
 declare global {
@@ -178,14 +178,14 @@ declare global {
 }
 
 window.customCards = window.customCards ?? [];
-if (!window.customCards.some((card) => card.type === 'entity-table-card')) {
+if (!window.customCards.some((card) => card.type === 'graphic-entity-table-card')) {
   window.customCards.push({
-    type: 'entity-table-card',
-    name: 'Entity Table Card',
+    type: 'graphic-entity-table-card',
+    name: 'Graphic Entity Table Card',
     description: 'Tabelle aus Entitäten; jeder Wert öffnet das Verlaufs-Popup',
     preview: false,
     documentationURL: 'https://github.com/jgatringer/ha-cards',
   });
 }
 
-console.info(`%c entity-table-card %c ${VERSION} `, 'background:#03a9f4;color:#fff', 'background:#555;color:#fff');
+console.info(`%c graphic-entity-table-card %c ${VERSION} `, 'background:#03a9f4;color:#fff', 'background:#555;color:#fff');

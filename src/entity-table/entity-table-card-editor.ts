@@ -730,6 +730,6 @@ export class EntityTableCardEditor extends LitElement {
   `;
 }
 
-if (!customElements.get('entity-table-card-editor')) {
-  customElements.define('entity-table-card-editor', EntityTableCardEditor);
+if (!customElements.get('graphic-entity-table-card-editor')) {
+  customElements.define('graphic-entity-table-card-editor', EntityTableCardEditor);
 }

@@ -160,7 +160,7 @@ export class MultitabCardEditor extends LitElement {
         this._ready = true;
       })
       .catch((error: unknown) => {
-        console.error('multitab-card: Karteneditor von Home Assistant nicht ladbar', error);
+        console.error('graphic-multitab-card: Karteneditor von Home Assistant nicht ladbar', error);
         this._ready = true;
       });
   }
@@ -420,6 +420,6 @@ export class MultitabCardEditor extends LitElement {
   `;
 }
 
-if (!customElements.get('multitab-card-editor')) {
-  customElements.define('multitab-card-editor', MultitabCardEditor);
+if (!customElements.get('graphic-multitab-card-editor')) {
+  customElements.define('graphic-multitab-card-editor', MultitabCardEditor);
 }

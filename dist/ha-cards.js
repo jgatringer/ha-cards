@@ -1448,20 +1448,20 @@ var Ze = class extends B {
   `;
 	}
 };
-customElements.get("entity-table-card-editor") || customElements.define("entity-table-card-editor", Ze);
+customElements.get("graphic-entity-table-card-editor") || customElements.define("graphic-entity-table-card-editor", Ze);
 // src/entity-table/resolve.ts
 var J = "–", Qe = /* @__PURE__ */ new Set(["unavailable", "unknown"]);
 function $e(e) {
-	if (!Array.isArray(e.columns) || e.columns.length === 0) throw Error("entity-table-card: columns fehlt oder ist leer");
-	if (!Array.isArray(e.rows)) throw Error("entity-table-card: rows fehlt");
+	if (!Array.isArray(e.columns) || e.columns.length === 0) throw Error("graphic-entity-table-card: columns fehlt oder ist leer");
+	if (!Array.isArray(e.rows)) throw Error("graphic-entity-table-card: rows fehlt");
 	e.rows.forEach((t, n) => {
 		let r = n + 1;
 		if (t.repeat) {
 			let { from: e, to: n } = t.repeat;
-			if (!Number.isInteger(e) || !Number.isInteger(n) || e > n) throw Error(`entity-table-card: Zeile ${r}: repeat braucht ganze Zahlen from <= to`);
+			if (!Number.isInteger(e) || !Number.isInteger(n) || e > n) throw Error(`graphic-entity-table-card: Zeile ${r}: repeat braucht ganze Zahlen from <= to`);
 		}
 		let i = (t.cells ?? []).reduce((e, t) => e + (t && typeof t == "object" ? t.colspan ?? 1 : 1), 0);
-		if (i > e.columns.length) throw Error(`entity-table-card: Zeile ${r} hat ${i} Zellen, aber nur ${e.columns.length} Spalten`);
+		if (i > e.columns.length) throw Error(`graphic-entity-table-card: Zeile ${r} hat ${i} Zellen, aber nur ${e.columns.length} Spalten`);
 	});
 }
 function Y(e, t) {
@@ -1658,7 +1658,7 @@ function lt(e) {
 	return [...t];
 }
 // src/entity-table/entity-table-card.ts
-var ut = "0.3.1", dt = class extends B {
+var ut = "0.4.0", dt = class extends B {
 	constructor(...e) {
 		super(...e), this._entities = [];
 	}
@@ -1672,7 +1672,7 @@ var ut = "0.3.1", dt = class extends B {
 		$e(e), this._config = e, this._entities = lt(e);
 	}
 	static getConfigElement() {
-		return document.createElement("entity-table-card-editor");
+		return document.createElement("graphic-entity-table-card-editor");
 	}
 	static getStubConfig() {
 		return {
@@ -1793,13 +1793,13 @@ var ut = "0.3.1", dt = class extends B {
   `;
 	}
 };
-customElements.get("entity-table-card") || customElements.define("entity-table-card", dt), window.customCards = window.customCards ?? [], window.customCards.some((e) => e.type === "entity-table-card") || window.customCards.push({
-	type: "entity-table-card",
-	name: "Entity Table Card",
+customElements.get("graphic-entity-table-card") || customElements.define("graphic-entity-table-card", dt), window.customCards = window.customCards ?? [], window.customCards.some((e) => e.type === "graphic-entity-table-card") || window.customCards.push({
+	type: "graphic-entity-table-card",
+	name: "Graphic Entity Table Card",
 	description: "Tabelle aus Entitäten; jeder Wert öffnet das Verlaufs-Popup",
 	preview: !1,
 	documentationURL: "https://github.com/jgatringer/ha-cards"
-}), console.info(`%c entity-table-card %c ${ut} `, "background:#03a9f4;color:#fff", "background:#555;color:#fff");
+}), console.info(`%c graphic-entity-table-card %c ${ut} `, "background:#03a9f4;color:#fff", "background:#555;color:#fff");
 // src/multitab/normalize.ts
 var ft = {
 	"--mdc-theme-primary": "active_color",
@@ -1834,7 +1834,7 @@ function gt(e) {
 	return e.attributes?.label !== void 0 && (t.label = e.attributes.label), e.attributes?.icon !== void 0 && (t.icon = e.attributes.icon), e.card !== void 0 && (t.card = e.card), t;
 }
 function _t(e) {
-	if (!e || !Array.isArray(e.tabs)) throw Error("multitab-card: tabs fehlt");
+	if (!e || !Array.isArray(e.tabs)) throw Error("graphic-multitab-card: tabs fehlt");
 	if (!mt(e)) return {
 		...e,
 		tabs: e.tabs.map((e) => ({ ...e }))
@@ -1850,9 +1850,9 @@ function _t(e) {
 	return typeof i == "number" && (n.default_tab = i), n;
 }
 function vt(e) {
-	if (!Array.isArray(e.tabs) || e.tabs.length === 0) throw Error("multitab-card: mindestens ein Tab nötig");
+	if (!Array.isArray(e.tabs) || e.tabs.length === 0) throw Error("graphic-multitab-card: mindestens ein Tab nötig");
 	e.tabs.forEach((e, t) => {
-		if (e.card !== void 0 && (typeof e.card != "object" || typeof e.card.type != "string")) throw Error(`multitab-card: Tab ${t + 1} hat eine Karte ohne type`);
+		if (e.card !== void 0 && (typeof e.card != "object" || typeof e.card.type != "string")) throw Error(`graphic-multitab-card: Tab ${t + 1} hat eine Karte ohne type`);
 	});
 }
 function yt(e, t) {
@@ -1863,7 +1863,7 @@ function yt(e, t) {
 }
 function bt(e) {
 	let t = e.tabs.map((e, t) => e.label ?? e.icon ?? String(t));
-	return `multitab-card:${e.title ?? ""}:${t.join("|")}`;
+	return `graphic-multitab-card:${e.title ?? ""}:${t.join("|")}`;
 }
 // src/multitab/multitab-card-editor.ts
 var xt = {
@@ -2011,7 +2011,7 @@ var kt = class extends B {
 		super.connectedCallback(), Et().then(() => {
 			this._ready = !0;
 		}).catch((e) => {
-			console.error("multitab-card: Karteneditor von Home Assistant nicht ladbar", e), this._ready = !0;
+			console.error("graphic-multitab-card: Karteneditor von Home Assistant nicht ladbar", e), this._ready = !0;
 		});
 	}
 	_emit(e) {
@@ -2263,7 +2263,7 @@ var kt = class extends B {
   `;
 	}
 };
-customElements.get("multitab-card-editor") || customElements.define("multitab-card-editor", kt);
+customElements.get("graphic-multitab-card-editor") || customElements.define("graphic-multitab-card-editor", kt);
 // src/multitab/multitab-card.ts
 var At = {
 	active_color: "--multitab-active-color",
@@ -2311,7 +2311,7 @@ var Nt = class extends B {
 		return this._hass;
 	}
 	static getConfigElement() {
-		return document.createElement("multitab-card-editor");
+		return document.createElement("graphic-multitab-card-editor");
 	}
 	static getStubConfig() {
 		return { tabs: [{
@@ -2495,9 +2495,9 @@ var Nt = class extends B {
   `;
 	}
 };
-customElements.get("multitab-card") || customElements.define("multitab-card", Nt), window.customCards = window.customCards ?? [], window.customCards.some((e) => e.type === "multitab-card") || window.customCards.push({
-	type: "multitab-card",
-	name: "Multitab Card",
+customElements.get("graphic-multitab-card") || customElements.define("graphic-multitab-card", Nt), window.customCards = window.customCards ?? [], window.customCards.some((e) => e.type === "graphic-multitab-card") || window.customCards.push({
+	type: "graphic-multitab-card",
+	name: "Graphic Multitab Card",
 	description: "Tabs mit beliebigen Karten, verschachtelbar, mit grafischem Editor",
 	preview: !0,
 	documentationURL: "https://github.com/jgatringer/ha-cards"
