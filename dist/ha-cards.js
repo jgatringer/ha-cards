@@ -1700,7 +1700,7 @@ function st(e, t) {
 	if (!n) return {
 		text: J,
 		unit: "",
-		title: `${e.entity} (nicht gefunden)`
+		title: `${e.entity} (not found)`
 	};
 	let r = typeof n.attributes.friendly_name == "string" ? n.attributes.friendly_name : e.entity, i = e.attribute === void 0 ? n.state : n.attributes[e.attribute], a = i == null ? "" : String(i), o = e.factor ?? 1, s;
 	s = e.unit === void 0 ? o === 1 && e.attribute === void 0 && typeof n.attributes.unit_of_measurement == "string" ? n.attributes.unit_of_measurement : "" : e.unit ?? "";
@@ -2456,7 +2456,7 @@ function Nt(e) {
 var $;
 function Pt() {
 	if (!$) {
-		if (!window.loadCardHelpers) return Promise.reject(/* @__PURE__ */ Error("loadCardHelpers fehlt (nicht in Home Assistant?)"));
+		if (!window.loadCardHelpers) return Promise.reject(/* @__PURE__ */ Error("loadCardHelpers is missing (not running in Home Assistant?)"));
 		$ = window.loadCardHelpers();
 	}
 	return $;

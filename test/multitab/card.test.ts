@@ -43,7 +43,7 @@ const config = {
 };
 
 describe('graphic-multitab-card', () => {
-  it('zeigt die Tabs und erzeugt nur die Karte des offenen Tabs', async () => {
+  it('shows the tabs and creates only the card of the open tab', async () => {
     const card = await mount(config);
     const tabs = card.shadowRoot!.querySelectorAll('.tab');
     expect([...tabs].map((tab) => tab.textContent!.trim())).toEqual(['Eins', 'Zwei']);
@@ -51,7 +51,7 @@ describe('graphic-multitab-card', () => {
     expect(created).toHaveLength(1);
   });
 
-  it('wechselt den Tab und behält bereits erzeugte Karten', async () => {
+  it('switches tabs and keeps cards already created', async () => {
     const card = await mount(config);
     (card.shadowRoot!.querySelectorAll('.tab')[1] as HTMLElement).click();
     await vi.waitFor(() => expect(card.shadowRoot!.querySelector('.panel')!.textContent!.trim()).toBe('B'));
@@ -61,14 +61,14 @@ describe('graphic-multitab-card', () => {
     expect(created).toHaveLength(2);
   });
 
-  it('gibt hass an erzeugte Karten weiter', async () => {
+  it('passes hass to created cards', async () => {
     const card = await mount(config);
     const hass = { states: { 'sensor.a': {} } };
     card.hass = hass;
     expect(created[0].element.hass).toBe(hass);
   });
 
-  it('erzeugt eine Karte nach ll-rebuild neu und gibt ihr hass', async () => {
+  it('recreates a card after ll-rebuild and gives it hass', async () => {
     const card = await mount(config);
     created[0].element.dispatchEvent(new Event('ll-rebuild'));
     await vi.waitFor(() => expect(created).toHaveLength(2));
@@ -77,7 +77,7 @@ describe('graphic-multitab-card', () => {
     expect(card.shadowRoot!.querySelector('.panel')!.firstElementChild).toBe(created[1].element);
   });
 
-  it('liest das tabbed-card-Format und startet mit defaultTabIndex', async () => {
+  it('reads the tabbed-card format and starts with defaultTabIndex', async () => {
     const card = await mount({
       type: 'custom:graphic-multitab-card',
       options: { defaultTabIndex: 1 },
@@ -91,7 +91,7 @@ describe('graphic-multitab-card', () => {
     expect(card.shadowRoot!.querySelector('.root')!.getAttribute('style')).toContain('--multitab-active-color: orange');
   });
 
-  it('merkt sich den Tab mit remember', async () => {
+  it('remembers the tab with remember', async () => {
     const card = await mount({ ...config, remember: true });
     (card.shadowRoot!.querySelectorAll('.tab')[1] as HTMLElement).click();
     await card.updateComplete;
@@ -99,15 +99,15 @@ describe('graphic-multitab-card', () => {
     await vi.waitFor(() => expect(second.shadowRoot!.querySelector('.panel')!.textContent!.trim()).toBe('B'));
   });
 
-  it('wechselt mit den Pfeiltasten', async () => {
+  it('switches with the arrow keys', async () => {
     const card = await mount(config);
     card.shadowRoot!.querySelector('.tabs')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     await vi.waitFor(() => expect(card.shadowRoot!.querySelector('.panel')!.textContent!.trim()).toBe('B'));
   });
 });
 
-describe('Editor-Hilfen', () => {
-  it('cleanConfig entfernt leere Felder', () => {
+describe('editor helpers', () => {
+  it('cleanConfig removes empty fields', () => {
     expect(
       cleanConfig({
         type: 'x',
@@ -121,13 +121,13 @@ describe('Editor-Hilfen', () => {
     ).toEqual({ type: 'x', style: { font_size: '12px' }, tabs: [{ icon: 'mdi:a', card: { type: 'markdown' } }] });
   });
 
-  it('moveTab verschiebt und ignoriert ungültige Ziele', () => {
+  it('moveTab moves and ignores invalid targets', () => {
     const tabs = [{ label: 'a' }, { label: 'b' }, { label: 'c' }];
     expect(moveTab(tabs, 0, 2).map((t) => t.label)).toEqual(['b', 'c', 'a']);
     expect(moveTab(tabs, 0, -1)).toBe(tabs);
   });
 
-  it('styleVariables setzt nur angegebene Werte', () => {
+  it('styleVariables sets only given values', () => {
     expect(styleVariables({ active_color: 'red', compact: true })).toBe('--multitab-active-color: red;');
   });
 });

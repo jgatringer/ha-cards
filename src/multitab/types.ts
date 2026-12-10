@@ -7,16 +7,16 @@ export interface TabConfig {
 }
 
 export interface TabStyle {
-  /** Farbe von Text, Symbol und Strich des aktiven Tabs */
+  /** Colour of text, icon and underline of the active tab */
   active_color?: string;
-  /** Farbe der übrigen Tabs */
+  /** Colour of the other tabs */
   inactive_color?: string;
-  /** CSS-Größen, z. B. 12px */
+  /** CSS sizes, e.g. 12px */
   font_size?: string;
   icon_size?: string;
   tab_height?: string;
   tab_padding?: string;
-  /** Tabs nur so breit wie ihr Inhalt statt gleichmäßig über die ganze Breite */
+  /** Tabs only as wide as their content instead of spread evenly across the full width */
   compact?: boolean;
 }
 
@@ -26,16 +26,16 @@ export interface MultitabConfig {
   icon?: string;
   tabs: TabConfig[];
   style?: TabStyle;
-  /** Index des Tabs, der beim Laden offen ist */
+  /** Index of the tab that is open on load */
   default_tab?: number;
-  /** Zuletzt gewählten Tab im Browser merken */
+  /** Remember the last selected tab in the browser */
   remember?: boolean;
   grid_options?: Record<string, unknown>;
   layout_options?: Record<string, unknown>;
   visibility?: unknown[];
 }
 
-/** Format der Karte custom:tabbed-card (kinghat), das weiter gelesen wird */
+/** Format of custom:tabbed-card (kinghat), which is still read */
 export interface LegacyTabAttributes {
   label?: string;
   icon?: string;

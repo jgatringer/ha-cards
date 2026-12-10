@@ -219,7 +219,7 @@ export class EntityTableCardEditor extends LitElement {
     </button>`;
   }
 
-  // ---------- Spalten ----------
+  // ---------- Columns ----------
 
   private _renderColumns(config: TableConfig): TemplateResult {
     const selected = this._selection?.kind === 'column' ? this._selection.index : undefined;
@@ -282,7 +282,7 @@ export class EntityTableCardEditor extends LitElement {
     this._emit(moveColumn(this._config, index, index + offset));
   }
 
-  // ---------- Zeilen ----------
+  // ---------- Rows ----------
 
   private _renderRows(config: TableConfig): TemplateResult {
     const selection = this._selection;
@@ -414,7 +414,7 @@ export class EntityTableCardEditor extends LitElement {
     this._emit(moveRow(this._config, index, index + offset));
   }
 
-  // ---------- Zelle ----------
+  // ---------- Cell ----------
 
   private _renderCellDetails(config: TableConfig, rowIndex: number, column: number, repeat: boolean): TemplateResult {
     const cell: Cell | undefined = config.rows[rowIndex].cells?.[column];
@@ -448,7 +448,7 @@ export class EntityTableCardEditor extends LitElement {
 
   private _renderColorRules(config: TableConfig, rowIndex: number, column: number, rules: ColorRule[]): TemplateResult {
     const save = (next: ColorRule[]): void => {
-      // Eine frisch angelegte Regel ohne Farbe bleibt im Editor stehen, bis eine Farbe eingetragen ist
+      // A newly added rule without a colour stays in the editor until a colour is entered
       const cleaned = cleanColorRules(next.filter((rule) => rule.color));
       const pending = next.filter((rule) => !rule.color);
       this._emit(setCellOption(config, rowIndex, column, 'colors', pending.length ? [...(cleaned ?? []), ...pending] : cleaned));

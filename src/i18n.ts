@@ -1,7 +1,7 @@
-// Oberflächentexte der Karten und Editoren. Englisch ist die Rückfallsprache für alle anderen Sprachen.
+// UI texts of the cards and editors. English is the fallback for all other languages.
 
 const en = {
-  // Gemeinsam
+  // Common
   'common.move_left': 'Move left',
   'common.move_right': 'Move right',
   'common.move_up': 'Move up',
@@ -242,14 +242,14 @@ interface LanguageSource {
   language?: string;
 }
 
-// hass als unknown, weil jede Karte ihren eigenen schmalen Hass-Typ hat
+// hass is unknown because every card has its own narrow Hass type
 export function languageOf(hass: unknown): string {
   const source = (hass ?? {}) as LanguageSource;
   const language = source.locale?.language ?? source.language ?? globalThis.navigator?.language ?? 'en';
   return language.split('-')[0].toLowerCase();
 }
 
-/** Text in der Sprache von Home Assistant; {name} wird durch vars.name ersetzt */
+/** Text in the Home Assistant language; {name} is replaced by vars.name */
 export function localize(
   hass: unknown,
   key: TranslationKey,
@@ -260,7 +260,7 @@ export function localize(
   return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
 }
 
-/** Wie localize, aber ohne Eintrag undefined statt Fehler; für Feldnamen aus Formularschemata */
+/** Like localize, but undefined instead of an error for missing keys; for field names from form schemas */
 export function localizeOptional(hass: unknown, key: string): string | undefined {
   const table = translations[languageOf(hass)] ?? en;
   return (table as Record<string, string>)[key] ?? (en as Record<string, string>)[key];

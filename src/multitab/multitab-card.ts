@@ -33,7 +33,7 @@ let helpersPromise: Promise<CardHelpers> | undefined;
 
 function cardHelpers(): Promise<CardHelpers> {
   if (!helpersPromise) {
-    if (!window.loadCardHelpers) return Promise.reject(new Error('loadCardHelpers fehlt (nicht in Home Assistant?)'));
+    if (!window.loadCardHelpers) return Promise.reject(new Error('loadCardHelpers is missing (not running in Home Assistant?)'));
     helpersPromise = window.loadCardHelpers();
   }
   return helpersPromise;
@@ -51,7 +51,7 @@ export class MultitabCard extends LitElement {
   private _selected = 0;
   private _hass?: Hass;
   private _cards: Array<LovelaceCard | undefined> = [];
-  /** Erhöht sich bei jedem setConfig, damit verspätet erzeugte Karten einer alten Konfiguration verworfen werden */
+  /** Increases on every setConfig so cards created late for an old configuration are discarded */
   private _generation = 0;
   editMode = false;
   preview = false;
@@ -101,7 +101,7 @@ export class MultitabCard extends LitElement {
       const value = window.localStorage.getItem(rememberKey(config));
       return value === null ? undefined : Number(value);
     } catch {
-      // localStorage kann gesperrt sein (privater Modus); dann gilt default_tab
+      // localStorage may be blocked (private mode); then default_tab applies
       return undefined;
     }
   }
@@ -111,7 +111,7 @@ export class MultitabCard extends LitElement {
     try {
       window.localStorage.setItem(rememberKey(this._config), String(index));
     } catch {
-      // siehe _readRemembered
+      // see _readRemembered
     }
   }
 
@@ -134,8 +134,8 @@ export class MultitabCard extends LitElement {
   private _attach(card: LovelaceCard, index: number, config: CardConfig): void {
     if (this._hass) card.hass = this._hass;
     if (this.editMode || this.preview) card.preview = true;
-    // Karten, deren Code erst nachgeladen wird, melden ll-rebuild und müssen neu erzeugt werden.
-    // Ohne neues Element mit hass blieben sie leer (früher tabbedfix.js).
+    // Cards whose code is loaded lazily fire ll-rebuild and have to be recreated.
+    // Without a new element that receives hass they would stay empty (formerly tabbedfix.js).
     card.addEventListener(
       'll-rebuild',
       (event) => {

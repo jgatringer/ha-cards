@@ -24,13 +24,13 @@ async function mount(): Promise<EntityTableCard> {
 }
 
 describe('graphic-entity-table-card', () => {
-  it('zeigt Wert und Einheit', async () => {
+  it('shows value and unit', async () => {
     const card = await mount();
     const cell = card.shadowRoot!.querySelectorAll('tbody td')[1];
     expect(cell.textContent?.replace(/[ \t\n]+/g, ' ').trim()).toBe('99 %');
   });
 
-  it('öffnet beim Klick das Verlaufs-Popup der Entität', async () => {
+  it('opens the history popup of the entity on click', async () => {
     const card = await mount();
     let opened: string | undefined;
     card.addEventListener('hass-more-info', (event) => {
@@ -40,7 +40,7 @@ describe('graphic-entity-table-card', () => {
     expect(opened).toBe('sensor.soc');
   });
 
-  it('lehnt ungültige Konfiguration ab', () => {
+  it('rejects an invalid configuration', () => {
     const card = document.createElement('graphic-entity-table-card') as EntityTableCard;
     expect(() => card.setConfig({ type: 'x', columns: [], rows: [] })).toThrow(/columns/);
   });

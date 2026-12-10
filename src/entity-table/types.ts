@@ -12,7 +12,7 @@ export interface Hass {
 
 export type Align = 'left' | 'right' | 'center';
 
-/** Farbregel: Zahlbereich [from, to) nach Faktor oder exakter Zustand. Die erste passende Regel gilt. */
+/** Colour rule: number range [from, to) after factor, or an exact state. The first matching rule applies. */
 export interface ColorRule {
   from?: number;
   to?: number;
@@ -22,16 +22,16 @@ export interface ColorRule {
 
 export interface StateMapEntry {
   text?: string;
-  /** null hebt eine Zellfarbe für diesen Zustand auf */
+  /** null removes a cell colour for this state */
   color?: string | null;
 }
 
-/** Wie ein einzelner Entitätswert gelesen und dargestellt wird */
+/** How a single entity value is read and displayed */
 export interface ValueOptions {
   attribute?: string;
   precision?: number;
   factor?: number;
-  /** Eigene Einheit; null oder '' blendet sie aus. Ohne Angabe: Einheit der Entität, solange factor 1 ist. */
+  /** Own unit; null or '' hides it. If omitted: the entity's unit, as long as factor is 1. */
   unit?: string | null;
   color?: string;
   colors?: ColorRule[];
@@ -50,15 +50,15 @@ export interface Highlight {
 export interface CellConfig extends ValueOptions {
   text?: string;
   entity?: string;
-  /** Mehrere Werte in einer Zelle, jeder für sich anklickbar. Optionen der Zelle gelten als Vorgabe. */
+  /** Several values in one cell, each clickable on its own. The cell's options act as defaults. */
   entities?: Array<string | ValueSpec>;
-  /** Trenner zwischen mehreren Werten, Vorgabe '/' */
+  /** Separator between several values, default '/' */
   separator?: string;
   align?: Align;
   colspan?: number;
   small?: boolean;
   bold?: boolean;
-  /** Nur in Wiederholzeilen: höchsten und niedrigsten Wert dieser Spalte einfärben */
+  /** Repeated rows only: colour the highest and lowest value of this column */
   highlight?: Highlight;
 }
 
@@ -72,7 +72,7 @@ export interface RepeatConfig {
 export interface RowConfig {
   cells?: Cell[];
   separator?: boolean;
-  /** Zeile für n = from..to wiederholen; {n} und {nn} (zweistellig) werden in allen Texten ersetzt */
+  /** Repeat the row for n = from..to; {n} and {nn} (two digits) are replaced in all texts */
   repeat?: RepeatConfig;
 }
 
@@ -87,7 +87,7 @@ export interface TableConfig {
   title?: string;
   columns: ColumnConfig[];
   rows: RowConfig[];
-  /** Vorgaben für alle Entitätswerte der Karte */
+  /** Defaults for all entity values of the card */
   defaults?: ValueOptions;
 }
 
@@ -96,7 +96,7 @@ export interface Part {
   entity?: string;
   color?: string;
   title?: string;
-  /** Zahlenwert für die Markierung von Höchst- und Tiefstwert */
+  /** Numeric value used to mark the highest and lowest value */
   numeric?: number;
 }
 

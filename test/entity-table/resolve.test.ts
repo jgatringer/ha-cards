@@ -12,7 +12,7 @@ function hass(states: Record<string, string | [string, Record<string, unknown>]>
 }
 
 describe('expandRows', () => {
-  it('ersetzt {n} und {nn} in allen Texten der Wiederholzeile', () => {
+  it('replaces {n} and {nn} in all texts of the repeated row', () => {
     const rows = expandRows([
       { repeat: { from: 9, to: 10 }, cells: ['Zelle {n}', { entity: 'sensor.zelle_{nn}', unit: 'mV' }] },
     ]);
@@ -22,14 +22,14 @@ describe('expandRows', () => {
     expect(rows[0].group).toBe(rows[1].group);
   });
 
-  it('gibt normalen Zeilen keine Gruppe', () => {
+  it('gives normal rows no group', () => {
     const rows = expandRows([{ cells: ['a'] }, { separator: true }]);
     expect(rows.map((r) => r.group)).toEqual([undefined, undefined]);
   });
 });
 
 describe('formatValue', () => {
-  it('rechnet mit Faktor, rundet und formatiert nach Sprache', () => {
+  it('applies the factor, rounds and formats by language', () => {
     const h = hass({ 'sensor.u': ['3.4371', { unit_of_measurement: 'V' }] });
     expect(formatValue({ entity: 'sensor.u', factor: 1000, precision: 0, unit: 'mV' }, h)).toMatchObject({
       text: '3437',
@@ -39,26 +39,26 @@ describe('formatValue', () => {
     expect(formatValue({ entity: 'sensor.u', precision: 2 }, h)).toMatchObject({ text: '3,44', unit: 'V' });
   });
 
-  it('übernimmt die Einheit der Entität nur ohne Faktor', () => {
+  it('uses the unit of the entity only without factor', () => {
     const h = hass({ 'sensor.u': ['3.4', { unit_of_measurement: 'V' }] });
     expect(formatValue({ entity: 'sensor.u', factor: 1000 }, h).unit).toBe('');
     expect(formatValue({ entity: 'sensor.u', unit: null }, h).unit).toBe('');
   });
 
-  it('zeigt fehlende und nicht verfügbare Werte als Strich', () => {
+  it('shows missing and unavailable values as a dash', () => {
     const h = hass({ 'sensor.x': 'unavailable' });
     expect(formatValue({ entity: 'sensor.x' }, h).text).toBe('–');
     expect(formatValue({ entity: 'sensor.fehlt' }, h).text).toBe('–');
   });
 
-  it('wendet Farbregeln auf den Wert nach dem Faktor an, erste Regel gewinnt', () => {
+  it('applies colour rules to the value after the factor, first rule wins', () => {
     const h = hass({ 'sensor.d': '0.31' });
     const spec = { entity: 'sensor.d', factor: 1000, precision: 0, colors: [{ from: 300, color: 'red' }, { from: 0, color: 'green' }] };
     expect(formatValue(spec, h).color).toBe('red');
     expect(formatValue({ ...spec, colors: [{ from: 0, to: 300, color: 'green' }] }, h).color).toBeUndefined();
   });
 
-  it('übersetzt Zustände mit state_map und kann die Zellfarbe aufheben', () => {
+  it('translates states with state_map and can remove the cell colour', () => {
     const h = hass({ 'sensor.fehler': '', 'binary_sensor.laden': 'off' });
     const fehler = { entity: 'sensor.fehler', color: 'red', state_map: { '': { text: 'keine', color: null } } };
     expect(formatValue(fehler, h)).toMatchObject({ text: 'keine', color: undefined });
@@ -66,7 +66,7 @@ describe('formatValue', () => {
     expect(formatValue(laden, h)).toMatchObject({ text: 'aus', color: 'red' });
   });
 
-  it('liest ein Attribut statt des Zustands', () => {
+  it('reads an attribute instead of the state', () => {
     const h = hass({ 'climate.x': ['heat', { current_temperature: 21.46 }] });
     expect(formatValue({ entity: 'climate.x', attribute: 'current_temperature', precision: 1 }, h)).toMatchObject({
       text: '21,5',
@@ -74,7 +74,7 @@ describe('formatValue', () => {
     });
   });
 
-  it('nimmt den friendly_name als Tooltip', () => {
+  it('uses friendly_name as tooltip', () => {
     const h = hass({ 'sensor.a': ['1', { friendly_name: 'Pack 1 SoC' }] });
     expect(formatValue({ entity: 'sensor.a' }, h).title).toBe('Pack 1 SoC');
   });
@@ -87,7 +87,7 @@ describe('resolveTable', () => {
     rows: [],
   };
 
-  it('setzt Text-, Entitäts- und Mehrfachzellen zusammen', () => {
+  it('combines text, entity and multi-value cells', () => {
     const h = hass({
       'sensor.t1': ['20.4', { unit_of_measurement: '°C' }],
       'sensor.t2': ['21.6', { unit_of_measurement: '°C' }],
@@ -114,7 +114,7 @@ describe('resolveTable', () => {
     expect(soc.suffix).toBe('%');
   });
 
-  it('färbt in Wiederholzeilen Höchst- und Tiefstwert je Spalte', () => {
+  it('colours highest and lowest value per column in repeated rows', () => {
     const h = hass({ 'sensor.z_01': '3.40', 'sensor.z_02': '3.35', 'sensor.z_03': '3.44' });
     const rows = resolveTable(
       {
@@ -132,7 +132,7 @@ describe('resolveTable', () => {
     expect(colors).toEqual([undefined, 'blue', 'red']);
   });
 
-  it('markiert nichts, wenn alle Werte gleich sind', () => {
+  it('marks nothing when all values are equal', () => {
     const h = hass({ 'sensor.z_01': '3.4', 'sensor.z_02': '3.4' });
     const rows = resolveTable(
       {
@@ -144,31 +144,31 @@ describe('resolveTable', () => {
     expect(rows.map((r) => (r.kind === 'cells' ? r.cells[1].parts[0].color : 'x'))).toEqual([undefined, undefined]);
   });
 
-  it('übernimmt defaults der Karte als Vorgabe für alle Werte', () => {
+  it('uses the card defaults for all values', () => {
     const h = hass({ 'sensor.a': '1.234' });
     const rows = resolveTable({ ...base, defaults: { precision: 1 }, rows: [{ cells: ['a', 'sensor.a'] }] }, h);
-    // Ein String mit Punkt und bekannter Domäne bleibt Text: Entitäten werden ausdrücklich mit entity: angegeben
+    // A string with a dot and a known domain stays text: entities are given explicitly with entity:
     expect(rows[0].kind === 'cells' && rows[0].cells[1].parts[0]).toEqual({ text: 'sensor.a' });
     const rows2 = resolveTable({ ...base, defaults: { precision: 1 }, rows: [{ cells: ['a', { entity: 'sensor.a' }] }] }, h);
     expect(rows2[0].kind === 'cells' && rows2[0].cells[1].parts[0].text).toBe('1,2');
   });
 
-  it('gibt Trennzeilen über die volle Breite aus', () => {
+  it('renders separator rows across the full width', () => {
     expect(resolveTable({ ...base, rows: [{ separator: true }] }, hass({}))).toEqual([{ kind: 'separator', colspan: 3 }]);
   });
 });
 
 describe('validateConfig', () => {
-  it('verlangt Spalten und Zeilen', () => {
+  it('requires columns and rows', () => {
     expect(() => validateConfig({ type: 'x' } as unknown as TableConfig)).toThrow(/columns/);
     expect(() => validateConfig({ type: 'x', columns: [{}] } as unknown as TableConfig)).toThrow(/rows/);
   });
 
-  it('meldet Zeilen mit mehr Zellen als Spalten', () => {
+  it('reports rows with more cells than columns', () => {
     expect(() => validateConfig({ type: 'x', columns: [{}], rows: [{ cells: ['a', 'b'] }] })).toThrow(/row 1/);
   });
 
-  it('meldet ungültige Wiederholbereiche', () => {
+  it('reports invalid repeat ranges', () => {
     expect(() => validateConfig({ type: 'x', columns: [{}], rows: [{ repeat: { from: 5, to: 1 }, cells: ['a'] }] })).toThrow(/repeat/);
   });
 });

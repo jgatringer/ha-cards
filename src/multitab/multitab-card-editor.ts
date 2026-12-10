@@ -59,7 +59,7 @@ const TAB_SCHEMA = [
 
 let editorElementsLoaded: Promise<void> | undefined;
 
-/** hui-card-element-editor und hui-card-picker lädt HA erst mit einem Karteneditor; der Stapel-Editor bringt beide mit. */
+/** HA loads hui-card-element-editor and hui-card-picker only together with a card editor; the stack editor brings both. */
 function loadEditorElements(): Promise<void> {
   if (!editorElementsLoaded) {
     editorElementsLoaded = (async () => {
@@ -73,7 +73,7 @@ function loadEditorElements(): Promise<void> {
   return editorElementsLoaded;
 }
 
-/** Leere Felder entfernen, damit die gespeicherte Konfiguration knapp bleibt */
+/** Remove empty fields so the saved configuration stays short */
 export function cleanConfig(config: MultitabConfig): MultitabConfig {
   const result: MultitabConfig = { ...config };
   for (const key of ['title', 'icon'] as const) {

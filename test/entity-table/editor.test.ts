@@ -22,13 +22,13 @@ async function editor(): Promise<{ element: EntityTableCardEditor; events: Table
 
 const root = (element: EntityTableCardEditor): ShadowRoot => element.shadowRoot as ShadowRoot;
 
-describe('Editor der Tabelle', () => {
-  it('liefert die Karte als Editor', () => {
+describe('table editor', () => {
+  it('provides the card editor', () => {
     const card = customElements.get('graphic-entity-table-card') as unknown as { getConfigElement: () => HTMLElement };
     expect(card.getConfigElement().tagName).toBe('GRAPHIC-ENTITY-TABLE-CARD-EDITOR');
   });
 
-  it('zeigt Spalten und Zeilen als Raster', async () => {
+  it('shows columns and rows as a grid', async () => {
     const { element } = await editor();
     const chips = [...root(element).querySelectorAll('.chip')].map((chip) => chip.textContent?.trim());
     expect(chips).toEqual(['Name', 'Wert']);
@@ -37,7 +37,7 @@ describe('Editor der Tabelle', () => {
     expect(root(element).querySelector('td.separator hr')).not.toBeNull();
   });
 
-  it('fügt Spalte und Zeile hinzu', async () => {
+  it('adds a column and a row', async () => {
     const { element, events } = await editor();
     (root(element).querySelector('.heading button.icon') as HTMLButtonElement).click();
     expect(events[events.length - 1]?.columns).toHaveLength(3);
@@ -47,7 +47,7 @@ describe('Editor der Tabelle', () => {
     expect(events[events.length - 1]?.rows[2].cells?.[0]).toBe('Neue Zeile');
   });
 
-  it('öffnet beim Klick auf eine Zelle deren Formular und übernimmt Änderungen', async () => {
+  it('opens the form of a clicked cell and applies changes', async () => {
     const { element, events } = await editor();
     (root(element).querySelectorAll('td.cell')[1] as HTMLElement).click();
     await element.updateComplete;
@@ -61,7 +61,7 @@ describe('Editor der Tabelle', () => {
     expect(events[events.length - 1]?.rows[0].cells?.[1]).toEqual({ entity: 'sensor.soc', precision: 1, factor: 1000 });
   });
 
-  it('löscht eine Zeile über ihre Werkzeugleiste', async () => {
+  it('deletes a row via its toolbar', async () => {
     const { element, events } = await editor();
     (root(element).querySelectorAll('td.rownum')[1] as HTMLElement).click();
     await element.updateComplete;
@@ -71,8 +71,8 @@ describe('Editor der Tabelle', () => {
   });
 });
 
-describe('Wiederholzeile im Editor', () => {
-  it('übernimmt von und bis', async () => {
+describe('repeated row in the editor', () => {
+  it('applies from and to', async () => {
     const { element, events } = await editor();
     (root(element).querySelectorAll('td.rownum')[0] as HTMLElement).click();
     await element.updateComplete;
@@ -84,8 +84,8 @@ describe('Wiederholzeile im Editor', () => {
   });
 });
 
-describe('Sprache des Editors', () => {
-  it('zeigt Englisch, wenn Home Assistant englisch ist', async () => {
+describe('editor language', () => {
+  it('shows English when Home Assistant is in English', async () => {
     const element = document.createElement('graphic-entity-table-card-editor') as EntityTableCardEditor;
     element.hass = { states: {}, locale: { language: 'en' } } as never;
     element.setConfig(config);
@@ -95,7 +95,7 @@ describe('Sprache des Editors', () => {
     expect(headings).toEqual(['Columns', 'Rows']);
   });
 
-  it('zeigt Deutsch, wenn Home Assistant deutsch ist', async () => {
+  it('shows German when Home Assistant is in German', async () => {
     const { element } = await editor();
     const headings = [...root(element).querySelectorAll('.heading > span:first-child')].map((span) => span.textContent);
     expect(headings).toEqual(['Spalten', 'Zeilen']);

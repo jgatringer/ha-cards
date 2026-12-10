@@ -29,33 +29,33 @@ const table = (): TableConfig => ({
   ],
 });
 
-describe('Zelle ↔ Formular', () => {
-  it('erkennt die Zellart', () => {
+describe('cell ↔ form', () => {
+  it('detects the cell kind', () => {
     expect(cellToForm(null).kind).toBe('empty');
     expect(cellToForm('SoC')).toEqual({ kind: 'text', text: 'SoC' });
     expect(cellToForm({ entity: 'sensor.a', precision: 1 })).toEqual({ kind: 'entity', entity: 'sensor.a', precision: 1 });
     expect(cellToForm({ entities: ['sensor.a', { entity: 'sensor.b', factor: 2 }] }).entities).toEqual(['sensor.a', 'sensor.b']);
   });
 
-  it('übersetzt Einheit und Markierung', () => {
+  it('converts unit and highlight', () => {
     const form = cellToForm({ entity: 'x', unit: null, highlight: { max: 'red', min: 'blue' } });
     expect(form).toMatchObject({ hide_unit: true, highlight_max: 'red', highlight_min: 'blue' });
     expect(formToCell(form, undefined)).toEqual({ entity: 'x', unit: null, highlight: { max: 'red', min: 'blue' } });
   });
 
-  it('macht aus reinem Text wieder einen String', () => {
+  it('turns pure text back into a string', () => {
     expect(formToCell({ kind: 'text', text: 'Hallo' }, undefined)).toBe('Hallo');
     expect(formToCell({ kind: 'text', text: 'Hallo', bold: true }, undefined)).toEqual({ text: 'Hallo', bold: true });
     expect(formToCell({ kind: 'empty' }, 'x')).toBeNull();
   });
 
-  it('lässt Vorgabewerte weg', () => {
+  it('omits default values', () => {
     expect(formToCell({ kind: 'entity', entity: 'x', factor: 1, colspan: 1, separator: '', unit: '' }, undefined)).toEqual({
       entity: 'x',
     });
   });
 
-  it('behält Farbregeln, Zustandstexte und Optionen einzelner Einträge', () => {
+  it('keeps colour rules, state texts and options of single entries', () => {
     const previous = {
       entities: ['sensor.a', { entity: 'sensor.b', unit: null }],
       colors: [{ from: 1, color: 'red' }],
@@ -70,13 +70,13 @@ describe('Zelle ↔ Formular', () => {
     });
   });
 
-  it('übernimmt Wertoptionen nicht in Textzellen', () => {
+  it('does not take value options into text cells', () => {
     expect(formToCell({ kind: 'text', text: 'a', precision: 2, factor: 3 }, undefined)).toBe('a');
   });
 });
 
-describe('Zustandstexte', () => {
-  it('wandelt hin und zurück', () => {
+describe('state texts', () => {
+  it('converts there and back', () => {
     const map = { on: 'ein', off: { text: 'aus', color: 'red' }, '': { text: 'keine', color: null } };
     const rows = stateMapToRows(map);
     expect(rows).toEqual([
@@ -89,8 +89,8 @@ describe('Zustandstexte', () => {
   });
 });
 
-describe('Farbregeln', () => {
-  it('räumt leere Felder und Regeln ohne Farbe weg', () => {
+describe('colour rules', () => {
+  it('removes empty fields and rules without colour', () => {
     expect(
       cleanColorRules([
         { from: 300, to: undefined, state: '', color: 'red' },
@@ -102,8 +102,8 @@ describe('Farbregeln', () => {
   });
 });
 
-describe('Spalten', () => {
-  it('fügt hinzu und löscht samt Zellen', () => {
+describe('columns', () => {
+  it('adds and deletes together with their cells', () => {
     expect(addColumn(table()).columns).toHaveLength(4);
     const removed = removeColumn(table(), 1);
     expect(removed.columns.map((c) => c.name)).toEqual(['A', 'C']);
@@ -111,12 +111,12 @@ describe('Spalten', () => {
     expect(removed.rows[1]).toEqual({ separator: true });
   });
 
-  it('lässt die letzte Spalte stehen', () => {
+  it('keeps the last column', () => {
     const one: TableConfig = { type: 'x', columns: [{}], rows: [] };
     expect(removeColumn(one, 0)).toBe(one);
   });
 
-  it('verschiebt Spalten mit ihren Zellen', () => {
+  it('moves columns with their cells', () => {
     const moved = moveColumn(table(), 2, 0);
     expect(moved.columns.map((c) => c.name)).toEqual(['C', 'A', 'B']);
     expect(moved.rows[0].cells).toEqual([{ entity: 'sensor.b' }, 'SoC', { entity: 'sensor.a' }]);
@@ -124,15 +124,15 @@ describe('Spalten', () => {
   });
 });
 
-describe('Zeilen', () => {
-  it('fügt Zeilenarten an', () => {
+describe('rows', () => {
+  it('adds row kinds', () => {
     const config = addRow(addRow(addRow(table(), 'cells'), 'separator'), 'repeat');
     expect(config.rows.slice(3).map(rowKind)).toEqual(['cells', 'separator', 'repeat']);
     expect(config.rows[3].cells).toEqual(['New row', null, null]);
     expect(config.rows[5].repeat).toEqual({ from: 1, to: 4 });
   });
 
-  it('verschiebt, kopiert tief und ändert die Art', () => {
+  it('moves, deep-copies and changes the kind', () => {
     expect(moveRow(table(), 0, 2).rows.map(rowKind)).toEqual(['separator', 'repeat', 'cells']);
     const copy = duplicateRow(table(), 0);
     expect(copy.rows[1]).toEqual(copy.rows[0]);
@@ -142,13 +142,13 @@ describe('Zeilen', () => {
     expect(setRowKind(table(), 1, 'cells').rows[1].cells).toEqual(['New row', null, null]);
   });
 
-  it('setzt Zellen und füllt Lücken', () => {
+  it('sets cells and fills gaps', () => {
     const config = setCell({ type: 'x', columns: [{}, {}, {}], rows: [{ cells: ['a'] }] }, 0, 2, 'c');
     expect(config.rows[0].cells).toEqual(['a', null, 'c']);
     expect(setCell(config, 0, 2, null).rows[0].cells).toEqual(['a']);
   });
 
-  it('setzt Farbregeln und Zustandstexte an der Zelle', () => {
+  it('sets colour rules and state texts on the cell', () => {
     const config = setCellOption(table(), 0, 1, 'colors', [{ from: 1, color: 'red' }]);
     expect(config.rows[0].cells![1]).toEqual({ entity: 'sensor.a', colors: [{ from: 1, color: 'red' }] });
     expect(setCellOption(config, 0, 1, 'colors', undefined).rows[0].cells![1]).toEqual({ entity: 'sensor.a' });
@@ -156,7 +156,7 @@ describe('Zeilen', () => {
 });
 
 describe('cellSummary', () => {
-  it('zeigt Text, Entität ohne Domäne und Anzahl weiterer', () => {
+  it('shows text, entity without domain and number of further entries', () => {
     expect(cellSummary(null)).toBe('');
     expect(cellSummary('SoC')).toBe('SoC');
     expect(cellSummary({ entity: 'sensor.pack_1_soc' })).toBe('pack_1_soc');

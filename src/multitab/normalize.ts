@@ -22,7 +22,7 @@ function convertStyles(styles: Record<string, string> | undefined): TabStyle {
   const style: TabStyle = {};
   for (const [variable, value] of Object.entries(styles ?? {})) {
     const key = LEGACY_STYLE_MAP[variable];
-    // Die erste Angabe gewinnt, damit Text- und Symbolfarbe nicht gegenseitig überschrieben werden
+    // The first value wins so text and icon colour do not overwrite each other
     if (key && key !== 'compact' && style[key] === undefined) style[key] = value;
   }
   return style;
@@ -36,7 +36,7 @@ function convertTab(tab: LegacyTab): TabConfig {
   return result;
 }
 
-/** Liest das eigene Format und das von custom:tabbed-card und liefert immer das eigene. */
+/** Reads the own format and that of custom:tabbed-card and always returns the own one. */
 export function normalizeConfig(input: MultitabConfig | LegacyConfig): MultitabConfig {
   if (!input || !Array.isArray(input.tabs)) {
     throw new Error('graphic-multitab-card: tabs is missing');
@@ -81,7 +81,7 @@ export function initialTab(config: MultitabConfig, remembered: number | undefine
   return start >= 0 && start < count ? start : 0;
 }
 
-/** Schlüssel zum Merken des gewählten Tabs; hängt an Titel und Tab-Namen, nicht an den Karten darin */
+/** Key for remembering the selected tab; depends on title and tab names, not on the cards inside */
 export function rememberKey(config: MultitabConfig): string {
   const labels = config.tabs.map((tab, index) => tab.label ?? tab.icon ?? String(index));
   return `graphic-multitab-card:${config.title ?? ''}:${labels.join('|')}`;

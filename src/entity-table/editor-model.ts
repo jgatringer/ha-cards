@@ -3,7 +3,7 @@ import type { Align, Cell, CellConfig, ColorRule, ColumnConfig, RowConfig, State
 export type CellKind = 'empty' | 'text' | 'entity' | 'entities';
 export type RowKind = 'cells' | 'separator' | 'repeat';
 
-/** Flache Formulardaten einer Zelle, wie ha-form sie braucht */
+/** Flat form data of a cell, as ha-form needs it */
 export interface CellForm {
   kind: CellKind;
   text?: string;
@@ -28,7 +28,7 @@ export interface StateMapRow {
   state: string;
   text?: string;
   color?: string;
-  /** Zellfarbe für diesen Zustand aufheben */
+  /** Remove the cell colour for this state */
   no_color?: boolean;
 }
 
@@ -58,7 +58,7 @@ export function cellToForm(cell: Cell | undefined): CellForm {
     (key) => copy(key),
   );
   if (cell.entities) {
-    // Einträge mit eigenen Optionen zeigt der Editor nur mit ihrer Entität; die Optionen bleiben beim Speichern erhalten
+    // Entries with their own options are shown only with their entity; the options are kept when saving
     form.entities = cell.entities.map((item) => (typeof item === 'string' ? item : item.entity));
   }
   if (cell.unit === null || cell.unit === '') form.hide_unit = true;
@@ -73,8 +73,8 @@ function present(value: unknown): boolean {
 }
 
 /**
- * Formular zurück in eine Zelle. Optionen, die das Formular nicht kennt (colors, state_map, Optionen einzelner
- * Einträge in entities), werden aus der bisherigen Zelle übernommen.
+ * Form back into a cell. Options the form does not know (colors, state_map, options of single
+ * entries in entities) are taken over from the previous cell.
  */
 export function formToCell(form: CellForm, previous: Cell | undefined): Cell {
   if (form.kind === 'empty') return null;
@@ -161,7 +161,7 @@ export function cleanColorRules(rules: ColorRule[]): ColorRule[] | undefined {
   return cleaned.length > 0 ? cleaned : undefined;
 }
 
-/** Kurztext einer Zelle für die Übersicht im Editor */
+/** Short text of a cell for the overview in the editor */
 export function cellSummary(cell: Cell | undefined): string {
   if (cell === null || cell === undefined) return '';
   if (typeof cell === 'string') return cell;
@@ -226,7 +226,7 @@ function trimTrailingEmpty(cells: Cell[]): Cell[] {
   return result;
 }
 
-/** Vorbelegter Text in der ersten Zelle neuer Zeilen; der Editor übergibt ihn in der Sprache von Home Assistant */
+/** Prefilled text in the first cell of new rows; the editor passes it in the Home Assistant language */
 export interface NewRowTexts {
   row: string;
   repeat: string;

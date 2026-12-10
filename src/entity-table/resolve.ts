@@ -19,7 +19,7 @@ const NOT_AVAILABLE = new Set(['unavailable', 'unknown']);
 
 export interface ExpandedRow {
   row: RowConfig;
-  /** Gemeinsame Kennung aller Zeilen aus derselben Wiederholung */
+  /** Common id of all rows from the same repetition */
   group?: number;
 }
 
@@ -115,7 +115,7 @@ export interface FormattedValue {
 export function formatValue(spec: ValueSpec, hass: Hass): FormattedValue {
   const entity = hass.states[spec.entity];
   if (!entity) {
-    return { text: MISSING, unit: '', title: `${spec.entity} (nicht gefunden)` };
+    return { text: MISSING, unit: '', title: `${spec.entity} (not found)` };
   }
   const title = typeof entity.attributes.friendly_name === 'string' ? entity.attributes.friendly_name : spec.entity;
   const rawValue = spec.attribute !== undefined ? entity.attributes[spec.attribute] : entity.state;
@@ -211,7 +211,7 @@ function resolveCell(cell: Cell, columnAlign: Align, defaults: ValueOptions, has
     if (value.numeric !== undefined) part.numeric = value.numeric;
     return part;
   });
-  // Einheit einmal hinter der Zelle; bei mehreren Werten die erste vorhandene
+  // Unit once after the cell; with several values the first one present
   resolved.suffix = values.find(({ value }) => value.unit !== '')?.value.unit ?? '';
   if (config.text) resolved.parts.unshift({ text: config.text });
   return resolved;
@@ -274,7 +274,7 @@ export function resolveTable(config: TableConfig, hass: Hass): ResolvedRow[] {
   return resolved;
 }
 
-/** Alle Entitäten der Konfiguration, damit die Karte nur bei deren Änderungen neu zeichnet */
+/** All entities of the configuration, so the card only re-renders when one of them changes */
 export function collectEntities(config: TableConfig): string[] {
   const entities = new Set<string>();
   for (const { row } of expandRows(config.rows)) {

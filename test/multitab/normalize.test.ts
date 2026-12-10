@@ -24,7 +24,7 @@ const legacy: LegacyConfig = {
 };
 
 describe('normalizeConfig', () => {
-  it('übernimmt das tabbed-card-Format vollständig', () => {
+  it('takes over the tabbed-card format completely', () => {
     expect(normalizeConfig(legacy)).toEqual({
       type: 'custom:graphic-multitab-card',
       title: 'Haus-Status',
@@ -46,7 +46,7 @@ describe('normalizeConfig', () => {
     });
   });
 
-  it('setzt compact, wenn alle Tabs oder die Karte minWidth haben', () => {
+  it('sets compact when all tabs or the card have minWidth', () => {
     const allTabs: LegacyConfig = {
       type: 'x',
       tabs: [{ attributes: { label: 'a', minWidth: true } }, { attributes: { label: 'b', minWidth: true } }],
@@ -61,26 +61,26 @@ describe('normalizeConfig', () => {
     expect(normalizeConfig(mixed).style).toBeUndefined();
   });
 
-  it('lässt das eigene Format unverändert und kopiert die Tabs', () => {
+  it('leaves the own format unchanged and copies the tabs', () => {
     const own: MultitabConfig = { type: 'x', tabs: [{ label: 'a' }], style: { compact: true } };
     const result = normalizeConfig(own);
     expect(result).toEqual(own);
     expect(result.tabs[0]).not.toBe(own.tabs[0]);
   });
 
-  it('erkennt das alte Format', () => {
+  it('detects the old format', () => {
     expect(isLegacyConfig({ type: 'x', tabs: [{ attributes: {} }] })).toBe(true);
     expect(isLegacyConfig({ type: 'x', styles: {}, tabs: [] })).toBe(true);
     expect(isLegacyConfig({ type: 'x', tabs: [{ label: 'a' }] })).toBe(false);
   });
 
-  it('verlangt tabs', () => {
+  it('requires tabs', () => {
     expect(() => normalizeConfig({ type: 'x' } as unknown as MultitabConfig)).toThrow(/tabs/);
   });
 });
 
 describe('validateConfig', () => {
-  it('verlangt mindestens einen Tab und Karten mit type', () => {
+  it('requires at least one tab and cards with type', () => {
     expect(() => validateConfig({ type: 'x', tabs: [] })).toThrow(/at least one tab/);
     expect(() => validateConfig({ type: 'x', tabs: [{ card: {} as never }] })).toThrow(/tab 1/);
     expect(() => validateConfig({ type: 'x', tabs: [{ label: 'leer' }] })).not.toThrow();
@@ -89,18 +89,18 @@ describe('validateConfig', () => {
 
 describe('initialTab', () => {
   const config: MultitabConfig = { type: 'x', tabs: [{}, {}, {}], default_tab: 1 };
-  it('nimmt default_tab, gemerkt nur mit remember', () => {
+  it('uses default_tab, remembered tab only with remember', () => {
     expect(initialTab(config, 2)).toBe(1);
     expect(initialTab({ ...config, remember: true }, 2)).toBe(2);
   });
-  it('fällt bei ungültigen Werten auf Tab 0 zurück', () => {
+  it('falls back to tab 0 for invalid values', () => {
     expect(initialTab({ ...config, default_tab: 7 }, undefined)).toBe(0);
     expect(initialTab({ ...config, remember: true, default_tab: 1 }, 9)).toBe(1);
   });
 });
 
 describe('rememberKey', () => {
-  it('hängt an Titel und Tab-Namen', () => {
+  it('depends on title and tab names', () => {
     expect(rememberKey({ type: 'x', title: 'Haus', tabs: [{ label: 'A' }, { icon: 'mdi:x' }, {}] })).toBe(
       'graphic-multitab-card:Haus:A|mdi:x|2',
     );

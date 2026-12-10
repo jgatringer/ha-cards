@@ -1,3 +1,3 @@
-// Sammelpaket: alle Karten in einer Datei, damit HACS nur ein Repository braucht
+// Bundle: all cards in one file so HACS needs only one repository
 import './entity-table/entity-table-card';
 import './multitab/multitab-card';
