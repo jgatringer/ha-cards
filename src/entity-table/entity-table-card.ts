@@ -1,8 +1,9 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import './entity-table-card-editor';
 import { collectEntities, resolveTable, validateConfig } from './resolve';
 import type { Hass, Part, ResolvedCell, TableConfig } from './types';
 
-const VERSION = '0.2.1';
+const VERSION = '0.3.0';
 
 export class EntityTableCard extends LitElement {
   static properties = {
@@ -18,6 +19,10 @@ export class EntityTableCard extends LitElement {
     validateConfig(config);
     this._config = config;
     this._entities = collectEntities(config);
+  }
+
+  static getConfigElement(): HTMLElement {
+    return document.createElement('entity-table-card-editor');
   }
 
   static getStubConfig(): Omit<TableConfig, 'type'> {

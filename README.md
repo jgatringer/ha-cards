@@ -16,7 +16,9 @@ Danach „HA Cards“ herunterladen und die Seite neu laden.
 ## Entity Table Card
 
 Kompakte Übersichten, die sonst als Markdown-Karte mit Jinja und HTML gebaut werden, etwa Zellspannungen
-mehrerer Akkupacks nebeneinander. Konfiguration als YAML im Karteneditor, rechts mit Live-Vorschau.
+mehrerer Akkupacks nebeneinander. Bearbeiten im grafischen Editor: Spalten als Liste, Zeilen als Raster, ein Klick
+auf eine Zelle öffnet ihr Formular (Text, Entität, mehrere Entitäten, Faktor, Nachkommastellen, Einheit,
+Farbregeln, Zustandstexte, Höchst-/Tiefstwert). Alles geht auch als YAML.
 
 ### Beispiel
 
