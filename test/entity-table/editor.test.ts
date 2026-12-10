@@ -70,3 +70,16 @@ describe('Editor der Tabelle', () => {
     expect(events[events.length - 1]?.rows).toHaveLength(1);
   });
 });
+
+describe('Wiederholzeile im Editor', () => {
+  it('übernimmt von und bis', async () => {
+    const { element, events } = await editor();
+    (root(element).querySelectorAll('td.rownum')[0] as HTMLElement).click();
+    await element.updateComplete;
+    const form = root(element).querySelector('.details ha-form') as HTMLElement;
+    form.dispatchEvent(
+      new CustomEvent('value-changed', { detail: { value: { row_kind: 'repeat', repeat_from: 1, repeat_to: 16 } }, bubbles: true }),
+    );
+    expect(events[events.length - 1].rows[0].repeat).toEqual({ from: 1, to: 16 });
+  });
+});

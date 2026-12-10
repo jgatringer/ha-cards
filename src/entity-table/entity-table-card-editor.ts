@@ -41,6 +41,8 @@ const LABELS: Record<string, string> = {
   row_kind: 'Zeilenart',
   from: 'von',
   to: 'bis',
+  repeat_from: 'von (n)',
+  repeat_to: 'bis (n)',
   kind: 'Inhalt',
   text: 'Text',
   entity: 'Entität',
@@ -104,7 +106,7 @@ const COLUMN_SCHEMA = [
     type: 'grid',
     name: '',
     schema: [
-      { name: 'align', selector: select(ALIGN_OPTIONS.slice(1)) },
+      { name: 'align', required: true, selector: select(ALIGN_OPTIONS.slice(1)) },
       { name: 'width', selector: text },
     ],
   },
@@ -137,7 +139,7 @@ const STATE_MAP_SCHEMA = [
 ];
 
 function cellSchema(kind: CellForm['kind'], repeat: boolean): Schema[] {
-  const schema: Schema[] = [{ name: 'kind', selector: select(KIND_OPTIONS) }];
+  const schema: Schema[] = [{ name: 'kind', required: true, selector: select(KIND_OPTIONS) }];
   if (kind === 'empty') return schema;
   if (kind === 'text') {
     schema.push({ name: 'text', selector: text });
@@ -404,14 +406,14 @@ export class EntityTableCardEditor extends LitElement {
     const row = config.rows[rowIndex];
     const kind = rowKind(row);
     const selection = this._selection;
-    const schema: Schema[] = [{ name: 'row_kind', selector: select(ROW_KIND_OPTIONS) }];
+    const schema: Schema[] = [{ name: 'row_kind', required: true, selector: select(ROW_KIND_OPTIONS) }];
     if (kind === 'repeat') {
       schema.push({
         type: 'grid',
         name: '',
         schema: [
-          { name: 'from', selector: { number: { mode: 'box', min: 0 } } },
-          { name: 'to', selector: { number: { mode: 'box', min: 0 } } },
+          { name: 'repeat_from', selector: { number: { mode: 'box', min: 0 } } },
+          { name: 'repeat_to', selector: { number: { mode: 'box', min: 0 } } },
         ],
       });
     }
@@ -430,12 +432,12 @@ export class EntityTableCardEditor extends LitElement {
         }, false, true)}
       </div>
       ${this._form(
-        { row_kind: kind, from: row.repeat?.from ?? 1, to: row.repeat?.to ?? 4 },
+        { row_kind: kind, repeat_from: row.repeat?.from ?? 1, repeat_to: row.repeat?.to ?? 4 },
         schema,
         (value) => {
-          const nextKind = value.row_kind as RowKind;
-          const from = Number(value.from);
-          const to = Number(value.to);
+          const nextKind = (value.row_kind as RowKind | undefined) ?? kind;
+          const from = Number(value.repeat_from);
+          const to = Number(value.repeat_to);
           const repeat = Number.isInteger(from) && Number.isInteger(to) && from <= to ? { from, to } : row.repeat;
           this._emit(setRowKind(config, rowIndex, nextKind, nextKind === 'repeat' ? repeat : undefined));
         },
@@ -471,6 +473,7 @@ export class EntityTableCardEditor extends LitElement {
       <div class="subtitle">Zelle: Zeile ${rowIndex + 1}, ${columnName}</div>
       ${this._form(data, cellSchema(form.kind, repeat), (value) => {
         const next = { ...value } as unknown as CellForm & { entities_text?: string };
+        next.kind = next.kind ?? form.kind;
         if (repeat && next.kind === 'entities') {
           next.entities = String(value.entities_text ?? '')
             .split(',')

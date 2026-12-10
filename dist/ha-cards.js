@@ -712,6 +712,8 @@ var He = {
 	row_kind: "Zeilenart",
 	from: "von",
 	to: "bis",
+	repeat_from: "von (n)",
+	repeat_to: "bis (n)",
 	kind: "Inhalt",
 	text: "Text",
 	entity: "Entität",
@@ -800,6 +802,7 @@ var He = {
 	name: "",
 	schema: [{
 		name: "align",
+		required: !0,
 		selector: q(We.slice(1))
 	}, {
 		name: "width",
@@ -857,6 +860,7 @@ var He = {
 function Xe(e, t) {
 	let n = [{
 		name: "kind",
+		required: !0,
 		selector: q(Ge)
 	}];
 	return e === "empty" || (e === "text" ? n.push({
@@ -1137,19 +1141,20 @@ var Ze = class extends B {
 	_renderRowDetails(e, t) {
 		let n = e.rows[t], r = V(n), i = this._selection, a = [{
 			name: "row_kind",
+			required: !0,
 			selector: q(Ke)
 		}];
 		return r === "repeat" && a.push({
 			type: "grid",
 			name: "",
 			schema: [{
-				name: "from",
+				name: "repeat_from",
 				selector: { number: {
 					mode: "box",
 					min: 0
 				} }
 			}, {
-				name: "to",
+				name: "repeat_to",
 				selector: { number: {
 					mode: "box",
 					min: 0
@@ -1172,14 +1177,14 @@ var Ze = class extends B {
       </div>
       ${this._form({
 			row_kind: r,
-			from: n.repeat?.from ?? 1,
-			to: n.repeat?.to ?? 4
-		}, a, (r) => {
-			let i = r.row_kind, a = Number(r.from), o = Number(r.to), s = Number.isInteger(a) && Number.isInteger(o) && a <= o ? {
-				from: a,
-				to: o
+			repeat_from: n.repeat?.from ?? 1,
+			repeat_to: n.repeat?.to ?? 4
+		}, a, (i) => {
+			let a = i.row_kind ?? r, o = Number(i.repeat_from), s = Number(i.repeat_to), c = Number.isInteger(o) && Number.isInteger(s) && o <= s ? {
+				from: o,
+				to: s
 			} : n.repeat;
-			this._emit(ze(e, t, i, i === "repeat" ? s : void 0));
+			this._emit(ze(e, t, a, a === "repeat" ? c : void 0));
 		})}
       ${i?.kind === "cell" && i.row === t && r !== "separator" ? this._renderCellDetails(e, t, i.column, r === "repeat") : M}
     </div>`;
@@ -1203,9 +1208,9 @@ var Ze = class extends B {
 		}, s = e.columns[n]?.name || `Spalte ${n + 1}`, c = a.kind === "entity" || a.kind === "entities", l = i && typeof i == "object" ? i : {};
 		return A`<div class="cell-details">
       <div class="subtitle">Zelle: Zeile ${t + 1}, ${s}</div>
-      ${this._form(o, Xe(a.kind, r), (a) => {
-			let o = { ...a };
-			r && o.kind === "entities" && (o.entities = String(a.entities_text ?? "").split(",").map((e) => e.trim()).filter((e) => e !== "")), delete o.entities_text, this._emit(Be(e, t, n, Te(o, i)));
+      ${this._form(o, Xe(a.kind, r), (o) => {
+			let s = { ...o };
+			s.kind = s.kind ?? a.kind, r && s.kind === "entities" && (s.entities = String(o.entities_text ?? "").split(",").map((e) => e.trim()).filter((e) => e !== "")), delete s.entities_text, this._emit(Be(e, t, n, Te(s, i)));
 		})}
       ${c ? this._renderColorRules(e, t, n, l.colors ?? []) : M}
       ${c ? this._renderStateMap(e, t, n, Ee(l.state_map)) : M}
@@ -1653,7 +1658,7 @@ function lt(e) {
 	return [...t];
 }
 // src/entity-table/entity-table-card.ts
-var ut = "0.3.0", dt = class extends B {
+var ut = "0.3.1", dt = class extends B {
 	constructor(...e) {
 		super(...e), this._entities = [];
 	}
