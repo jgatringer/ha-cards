@@ -1,24 +1,32 @@
 # HA Cards
 
-Eigene Lovelace-Karten für Home Assistant in einem Paket. Ein Repository in HACS einbinden, alle Karten
-sind da.
+Eigene Lovelace-Karten für Home Assistant in einem Paket. Ein Repository im Marketplace (früher HACS)
+einbinden, alle Karten sind da. Jede Karte lässt sich vollständig im grafischen Editor einrichten; genau das
+fehlt den Vorbildern, daher der Namensteil „Graphic“.
 
 | Karte | Typ | Zweck |
 |---|---|---|
-| Graphic Entity Table Card | `custom:graphic-entity-table-card` | Tabelle aus Entitäten, jeder Wert öffnet das Verlaufs-Popup |
+| Graphic Entity Table Card | `custom:graphic-entity-table-card` | Tabelle aus Entitäten, jeder Wert öffnet das Verlaufs-Popup, mit grafischem Editor |
 | Graphic Multitab Card | `custom:graphic-multitab-card` | Tabs mit beliebigen Karten, verschachtelbar, mit grafischem Editor |
 
 ## Installation
 
-HACS → ⋮ → Benutzerdefinierte Repositories → `https://github.com/jgatringer/ha-cards`, Typ „Dashboard“.
-Danach „HA Cards“ herunterladen und die Seite neu laden.
+Einstellungen → Marketplace → ⋮ → Benutzerdefinierte Repositories → `https://github.com/jgatringer/ha-cards`,
+Typ „Dashboard“. Danach „HA Cards“ herunterladen und die Seite neu laden (Strg/Cmd + Shift + R).
+
+### Umbenennung in v0.4.0
+
+Bis v0.3.1 hießen die Karten `custom:entity-table-card` und `custom:multitab-card`. Ab v0.4.0 heißen sie
+`custom:graphic-entity-table-card` und `custom:graphic-multitab-card`; in bestehenden Dashboards ist nur der
+`type` anzupassen, die übrige Konfiguration bleibt gleich.
 
 ## Graphic Entity Table Card
 
 Kompakte Übersichten, die sonst als Markdown-Karte mit Jinja und HTML gebaut werden, etwa Zellspannungen
 mehrerer Akkupacks nebeneinander. Bearbeiten im grafischen Editor: Spalten als Liste, Zeilen als Raster, ein Klick
 auf eine Zelle öffnet ihr Formular (Text, Entität, mehrere Entitäten, Faktor, Nachkommastellen, Einheit,
-Farbregeln, Zustandstexte, Höchst-/Tiefstwert). Alles geht auch als YAML.
+Farbregeln, Zustandstexte, Höchst-/Tiefstwert). In Wiederholzeilen ist die Entität ein Textfeld, weil die
+Entitätsauswahl kein Muster wie `{nn}` kennt. Alles geht auch als YAML.
 
 ### Beispiel
 
@@ -160,9 +168,9 @@ Die Karte liest das Format von `custom:tabbed-card` direkt: `attributes.label`/`
 Karten, die ihren Code erst nachladen (z. B. die Sankey-Karte), werden nach dem Laden neu erzeugt und
 bekommen den Zustand von Home Assistant; sie bleiben also nicht leer.
 
-Der Karteneditor im Tab nutzt die Elemente `hui-card-element-editor` und `hui-card-picker` von Home
-Assistant, wie die eingebauten Stapel-Karten. Das ist keine offizielle Schnittstelle und kann nach einem
-Update von Home Assistant eine Anpassung brauchen.
+Der Karteneditor im Tab nutzt Elemente des Home-Assistant-Frontends (siehe Herkunft), wie die eingebauten
+Stapel-Karten. Das ist keine offizielle Schnittstelle und kann nach einem Update von Home Assistant eine
+Anpassung brauchen.
 
 ## Herkunft
 
@@ -174,7 +182,7 @@ der folgenden Vorbilder:
 | Graphic Multitab Card | [kinghat/tabbed-card](https://github.com/kinghat/tabbed-card) (MIT) | Idee der Tab-Karte und ihr YAML-Format (`tabs`, `attributes.label/icon`, `styles` mit `--mdc-*`-Variablen, `options.defaultTabIndex`), damit bestehende Konfigurationen ohne Umbau laufen. Neu: grafischer Editor, eigenes kürzeres Format, Nachladen von Karten ohne Zusatzskript. |
 | Graphic Entity Table Card | [Markdown-Karte](https://www.home-assistant.io/dashboards/markdown/) von Home Assistant mit HTML-Tabelle und Jinja-Vorlagen | Aufbau der Tabelle (Spalten, Zeilen, Wiederholzeilen für Zellen 1–16, Farben für Höchst- und Tiefstwert). Neu: jeder Wert öffnet das Verlaufs-Popup, grafischer Editor statt Vorlagen. |
 
-Der Karteneditor im Tab der Multitab Card nutzt Elemente des Home-Assistant-Frontends
+Der Karteneditor im Tab der Graphic Multitab Card nutzt Elemente des Home-Assistant-Frontends
 ([home-assistant/frontend](https://github.com/home-assistant/frontend), Apache-2.0): `hui-card-element-editor`
 und `hui-card-picker`. Sie werden zur Laufzeit aus Home Assistant geladen, nicht mitgeliefert.
 
