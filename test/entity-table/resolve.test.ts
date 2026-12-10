@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { expandRows, formatValue, resolveTable, validateConfig } from '../src/resolve';
-import type { Hass, TableConfig } from '../src/types';
+import { expandRows, formatValue, resolveTable, validateConfig } from '../../src/entity-table/resolve';
+import type { Hass, TableConfig } from '../../src/entity-table/types';
 
 function hass(states: Record<string, string | [string, Record<string, unknown>]>): Hass {
   const result: Hass = { states: {}, locale: { language: 'de' } };

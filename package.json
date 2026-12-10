@@ -1,7 +1,7 @@
 {
-  "name": "entity-table-card",
-  "version": "0.1.0",
-  "description": "Lovelace-Karte: Tabelle aus Entitäten, jede Zelle öffnet das Verlaufs-Popup",
+  "name": "ha-cards",
+  "version": "0.2.0",
+  "description": "Eigene Lovelace-Karten für Home Assistant: Entity Table Card, Multitab Card",
   "scripts": {
     "build": "vite build",
     "test": "vitest run",

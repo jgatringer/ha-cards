@@ -1,17 +1,24 @@
-# Entity Table Card
+# HA Cards
 
-Lovelace-Karte für Home Assistant: eine Tabelle aus Entitäten. Jeder Wert ist anklickbar und öffnet das
-normale Popup der Entität mit Verlauf, wie bei einer Kachel.
+Eigene Lovelace-Karten für Home Assistant in einem Paket. Ein Repository in HACS einbinden, alle Karten
+sind da.
 
-Gedacht für kompakte Übersichten, die bisher als Markdown-Karte mit Jinja und HTML gebaut wurden, etwa
-Zellspannungen mehrerer Akkupacks nebeneinander.
+| Karte | Typ | Zweck |
+|---|---|---|
+| Entity Table Card | `custom:entity-table-card` | Tabelle aus Entitäten, jeder Wert öffnet das Verlaufs-Popup |
+| Multitab Card | `custom:multitab-card` | Tabs mit beliebigen Karten, verschachtelbar, mit grafischem Editor |
 
 ## Installation
 
-HACS → ⋮ → Benutzerdefinierte Repositories → `https://github.com/jgatringer/entity-table-card`, Typ
-„Dashboard“. Danach „Entity Table Card“ herunterladen und die Seite neu laden.
+HACS → ⋮ → Benutzerdefinierte Repositories → `https://github.com/jgatringer/ha-cards`, Typ „Dashboard“.
+Danach „HA Cards“ herunterladen und die Seite neu laden.
 
-## Beispiel
+## Entity Table Card
+
+Kompakte Übersichten, die sonst als Markdown-Karte mit Jinja und HTML gebaut werden, etwa Zellspannungen
+mehrerer Akkupacks nebeneinander. Konfiguration als YAML im Karteneditor, rechts mit Live-Vorschau.
+
+### Beispiel
 
 ```yaml
 type: custom:entity-table-card
@@ -52,7 +59,7 @@ rows:
         highlight: { max: red, min: "#3399ff" }
 ```
 
-## Konfiguration
+### Konfiguration
 
 | Schlüssel | Bedeutung |
 |---|---|
@@ -61,7 +68,7 @@ rows:
 | `rows` | Zeilen, siehe unten |
 | `defaults` | Wertoptionen, die für alle Zellen gelten (z. B. `precision: 1`) |
 
-### Zeilen
+#### Zeilen
 
 | Schlüssel | Bedeutung |
 |---|---|
@@ -69,7 +76,7 @@ rows:
 | `separator: true` | Trennlinie über die ganze Breite |
 | `repeat: { from, to }` | Zeile für n = from…to wiederholen. In allen Texten wird `{n}` durch n und `{nn}` durch n zweistellig ersetzt. |
 
-### Zellen
+#### Zellen
 
 Eine Zelle ist ein Text (`"SoC"`), leer (`null`) oder ein Objekt:
 
@@ -82,7 +89,7 @@ Eine Zelle ist ein Text (`"SoC"`), leer (`null`) oder ein Objekt:
 | `align`, `colspan`, `small`, `bold` | Darstellung |
 | `highlight: { max, min }` | Nur in Wiederholzeilen: höchsten und niedrigsten Wert der Spalte einfärben |
 
-### Wertoptionen
+#### Wertoptionen
 
 Gelten in einer Zelle, in `entities`-Einträgen und in `defaults`.
 
@@ -98,13 +105,70 @@ Gelten in einer Zelle, in `entities`-Einträgen und in `defaults`.
 
 Nicht verfügbare Werte erscheinen als `–`. Die Zahlen werden in der Sprache der Oberfläche formatiert.
 
+## Multitab Card
+
+Tabs mit Text und Symbol, darin beliebige Karten, auch wieder eine Multitab Card. Alles lässt sich im
+grafischen Editor einstellen: Tabs anlegen, verschieben, löschen, Name und Symbol, die Karte im Tab mit dem
+normalen Karteneditor von Home Assistant, dazu Farben und Größen.
+
+```yaml
+type: custom:multitab-card
+title: Haus-Status
+icon: mdi:home-automation
+remember: true
+style:
+  active_color: orange
+  inactive_color: rgba(0, 102, 255, 0.8)
+  font_size: 12px
+  icon_size: 18px
+  tab_height: 28px
+  tab_padding: 2px
+tabs:
+  - label: Strom
+    icon: mdi:flash-outline
+    card:
+      type: custom:multitab-card
+      tabs:
+        - label: AC
+          card: { type: energy-usage-graph }
+        - label: DC
+          card: { type: markdown, content: Akku }
+  - label: Klima
+    icon: mdi:heat-pump-outline
+    card: { type: vertical-stack, cards: [] }
+```
+
+| Schlüssel | Bedeutung |
+|---|---|
+| `tabs` | Liste mit `label`, `icon` und `card` |
+| `title`, `icon` | Überschrift über den Tabs (optional) |
+| `default_tab` | Index des Tabs, der beim Laden offen ist (Vorgabe 0) |
+| `remember` | Zuletzt gewählten Tab im Browser merken |
+| `style.active_color` | Farbe des aktiven Tabs (Vorgabe: Primärfarbe des Themes) |
+| `style.inactive_color` | Farbe der übrigen Tabs |
+| `style.font_size`, `style.icon_size`, `style.tab_height`, `style.tab_padding` | Größen als CSS-Werte |
+| `style.compact` | Tabs nur so breit wie ihr Inhalt statt über die ganze Breite verteilt |
+
+### Umstieg von tabbed-card
+
+Die Karte liest das Format von `custom:tabbed-card` direkt: `attributes.label`/`icon`, `styles` mit den
+`--mdc-…`-Variablen, `options.defaultTabIndex` und `minWidth`. Es reicht, `type` auf
+`custom:multitab-card` zu ändern. Speichert man die Karte im grafischen Editor, schreibt er das neue Format.
+
+Karten, die ihren Code erst nachladen (z. B. die Sankey-Karte), werden nach dem Laden neu erzeugt und
+bekommen den Zustand von Home Assistant; sie bleiben also nicht leer.
+
+Der Karteneditor im Tab nutzt die Elemente `hui-card-element-editor` und `hui-card-picker` von Home
+Assistant, wie die eingebauten Stapel-Karten. Das ist keine offizielle Schnittstelle und kann nach einem
+Update von Home Assistant eine Anpassung brauchen.
+
 ## Entwicklung
 
 ```sh
 npm install
 npm test        # Vitest
 npm run typecheck
-npm run build   # dist/entity-table-card.js
+npm run build   # dist/ha-cards.js
 ```
 
 ## Lizenz

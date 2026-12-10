@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type PropertyValues, type TemplateResul
 import { collectEntities, resolveTable, validateConfig } from './resolve';
 import type { Hass, Part, ResolvedCell, TableConfig } from './types';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 export class EntityTableCard extends LitElement {
   static properties = {
@@ -179,7 +179,7 @@ if (!window.customCards.some((card) => card.type === 'entity-table-card')) {
     name: 'Entity Table Card',
     description: 'Tabelle aus Entitäten; jeder Wert öffnet das Verlaufs-Popup',
     preview: false,
-    documentationURL: 'https://github.com/jgatringer/entity-table-card',
+    documentationURL: 'https://github.com/jgatringer/ha-cards',
   });
 }
 

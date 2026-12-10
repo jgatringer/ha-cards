@@ -3,9 +3,9 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   build: {
     lib: {
-      entry: 'src/entity-table-card.ts',
+      entry: 'src/index.ts',
       formats: ['es'],
-      fileName: () => 'entity-table-card.js',
+      fileName: () => 'ha-cards.js',
     },
     outDir: 'dist',
     emptyOutDir: true,

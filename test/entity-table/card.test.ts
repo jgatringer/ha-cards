@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import '../src/entity-table-card';
-import type { EntityTableCard } from '../src/entity-table-card';
-import type { Hass } from '../src/types';
+import '../../src/entity-table/entity-table-card';
+import type { EntityTableCard } from '../../src/entity-table/entity-table-card';
+import type { Hass } from '../../src/entity-table/types';
 
 const hass: Hass = {
   locale: { language: 'de' },
